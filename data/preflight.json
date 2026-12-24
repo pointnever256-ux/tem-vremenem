@@ -1,0 +1,119 @@
+{
+  "checked_at_utc": "2026-12-24T23:13:35+00:00",
+  "telegram": {
+    "token_present": true,
+    "channel": "@temvremenemm",
+    "ok": false,
+    "getMe": {
+      "http": 0,
+      "ok": false,
+      "error": "ответ не в формате JSON"
+    },
+    "error": "токен бота не принят Telegram"
+  },
+  "model": {
+    "key_present": true,
+    "ok": false,
+    "models_http": 0,
+    "models": [],
+    "messages": {
+      "claude-sonnet-5-6": {
+        "http": 0,
+        "ok": false,
+        "error_type": null,
+        "error": "",
+        "usage": null
+      }
+    },
+    "error": "ключ не принят или модель недоступна"
+  },
+  "sources": {
+    "open_meteo_forecast_moscow": {
+      "http": 0,
+      "ok": false,
+      "bytes": 18,
+      "url": "https://api.open-meteo.com/v1/forecast?latitude=55.7558&longitude=37.6173&current=temperature_2m,wind_speed_10m,cloud_cover,snowfall,weather_code&daily=sunrise,sunset,daylight_duration&timezone=Europe%2FMoscow&past_days=1&forecast_days=2&wind_speed_unit=ms",
+      "sample": "UnicodeEncodeError",
+      "tail": ""
+    },
+    "open_meteo_forecast_tromso": {
+      "http": 0,
+      "ok": false,
+      "bytes": 18,
+      "url": "https://api.open-meteo.com/v1/forecast?latitude=69.65&longitude=18.96&current=temperature_2m&daily=sunrise,sunset,daylight_duration&timezone=auto&forecast_days=3",
+      "sample": "UnicodeEncodeError",
+      "tail": ""
+    },
+    "open_meteo_forecast_vostok": {
+      "http": 0,
+      "ok": false,
+      "bytes": 18,
+      "url": "https://api.open-meteo.com/v1/forecast?latitude=-78.46&longitude=106.84&current=temperature_2m,wind_speed_10m&daily=sunrise,sunset,daylight_duration&timezone=auto&forecast_days=2&wind_speed_unit=ms",
+      "sample": "UnicodeEncodeError",
+      "tail": ""
+    },
+    "open_meteo_marine_nemo": {
+      "http": 0,
+      "ok": false,
+      "bytes": 18,
+      "url": "https://marine-api.open-meteo.com/v1/marine?latitude=-48.88&longitude=-123.39&current=wave_height,wave_period,wave_direction",
+      "sample": "UnicodeEncodeError",
+      "tail": ""
+    },
+    "jpl_horizons_voyager1": {
+      "http": 0,
+      "ok": false,
+      "bytes": 18,
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27-31%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272026-12-23%27&STOP_TIME=%272026-12-25%27&STEP_SIZE=%271%20d%27&QUANTITIES=%2720%2C21%27",
+      "sample": "UnicodeEncodeError",
+      "tail": ""
+    },
+    "jpl_horizons_moon": {
+      "http": 0,
+      "ok": false,
+      "bytes": 18,
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27301%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272026-12-23%27&STOP_TIME=%272026-12-25%27&STEP_SIZE=%271%20d%27&QUANTITIES=%2720%2C21%27",
+      "sample": "UnicodeEncodeError",
+      "tail": ""
+    },
+    "swpc_kp": {
+      "http": 0,
+      "ok": false,
+      "bytes": 18,
+      "url": "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json",
+      "sample": "UnicodeEncodeError",
+      "tail": ""
+    },
+    "swpc_kp_1m": {
+      "http": 0,
+      "ok": false,
+      "bytes": 18,
+      "url": "https://services.swpc.noaa.gov/json/planetary_k_index_1m.json",
+      "sample": "UnicodeEncodeError",
+      "tail": ""
+    },
+    "swpc_solar_wind": {
+      "http": 0,
+      "ok": false,
+      "bytes": 18,
+      "url": "https://services.swpc.noaa.gov/products/summary/solar-wind-speed.json",
+      "sample": "UnicodeEncodeError",
+      "tail": ""
+    },
+    "usgs_quakes_4_5_day": {
+      "http": 0,
+      "ok": false,
+      "bytes": 18,
+      "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson",
+      "sample": "UnicodeEncodeError",
+      "tail": ""
+    }
+  },
+  "summary": {
+    "telegram_ok": false,
+    "model_ok": false,
+    "sources_ok": 0,
+    "sources_total": 10,
+    "ready": false
+  }
+}
