@@ -50,7 +50,7 @@ jobs:
         run: |
           git config user.name "tem-vremenem"
           git config user.email "tem-vremenem@users.noreply.github.com"
-          git add -A data docs 2>/dev/null || true
+          for d in data docs; do if [ -d "$d" ]; then git add -A "$d"; fi; done
           if git diff --cached --quiet; then echo "нет изменений"; exit 0; fi
           git commit -m "эфир: данные запуска"
           for i in 1 2 3; do
