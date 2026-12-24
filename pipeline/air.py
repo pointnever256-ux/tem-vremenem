@@ -1,0 +1,397 @@
+#!/usr/bin/env python3
+"""Эфир. Один выпуск проходит семь этапов, здесь они стоят подряд.
+
+Режимы:
+  auto             день запуска — цикл по слотам, потом один выпуск в 23:00
+  issue <слот>     один выпуск в заданный слот (вызывается циклом)
+  once             один выпуск прямо сейчас
+  dry [N]          N выпусков подряд без публикации, результат в data/dry/
+  setup            описание канала и закреп
+  stats            статистика и отчёт
+"""
+import datetime as dt
+import os
+import subprocess
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from pipeline import base, edit, model, publish, repo, verify, write  # noqa: E402
+from pipeline.base import PUBLISHED, REJECTED, RUNS, SETTINGS, append, iso, msk, parse_msk, rows, utcnow  # noqa: E402
+from pipeline.collect import collect  # noqa: E402
+from pipeline.derive import derive  # noqa: E402
+
+JOB_LIMIT = 335 * 60  # job живёт 350 минут, уходим раньше сами
+DONE = ("published", "skipped")
+
+
+def say(*a):
+    print(f"[{msk():%H:%M:%S}]", *a, flush=True)
+
+
+def slot_id(t):
+    return f"{t.astimezone(base.TZ):%Y-%m-%dT%H:%M}"
+
+
+# --- один выпуск -----------------------------------------------------------
+
+def open_facts(facts, recent):
+    """Уровень 3 модерации заранее: что уже было за пять выпусков, писателю не показываем."""
+    last = recent[-SETTINGS["repeat_window"]:]
+    places, metrics = {r["there_place"] for r in last}, {r["there_metric"] for r in last}
+    here_metrics = {r["here_metric"] for r in last}
+    there = [f for f in facts if f["side"] == "there" and f["place"] not in places and f["metric"] not in metrics]
+    here = [f for f in facts if f["side"] == "here" and f["metric"] not in here_metrics]
+    return there, here
+
+
+def choose(facts, recent, slot, log):
+    """Этапы 3–5: писатель, проверка, редактор. До трёх заходов, до шести вызовов."""
+    there, here = open_facts(facts, recent)
+    log["open"] = {"there": len(there), "here": len(here)}
+    if not there or not here:
+        return None, "не осталось фактов «там» или «здесь»"
+    by_id = {f["id"]: f for f in facts}
+    shown = [{"there": r["there"], "here": r["here"]} for r in recent[-6:]]
+    notes, calls, burnt = [], 0, set()
+    limit = SETTINGS["model"]["max_calls_per_issue"]
+
+    def refuse(p, stage, code, reason):
+        log["refused"].append({
+            "at": iso(utcnow()), "slot": slot, "stage": stage, "code": code, "reason": reason,
+            "there": p.get("there"), "here": p.get("here"),
+            "there_id": p.get("there_id"), "here_id": p.get("here_id"),
+        })
+
+    for turn in range(3):
+        if calls + 1 > limit:
+            break
+        t_open = [f for f in there if f["id"] not in burnt]
+        if not t_open:
+            return None, "факты «там» закончились"
+        calls += 1
+        try:
+            pairs, left = write.write(t_open, here, shown, msk(), slot, notes)
+        except model.ModelError as e:
+            log["errors"].append(f"писатель: {e}")
+            continue
+        log["drafts"] += len(pairs)
+        log["left"].append(left)
+        good = []
+        for p in pairs:
+            try:
+                good.append(verify.check_pair(p, by_id, recent))
+            except verify.Reject as e:
+                refuse(p, "скрипт", e.code, e.reason)
+                notes.append(f"Там. {p['there']} Здесь. {p['here']} — {e.reason}.")
+                say("скрипт:", e.code, "|", p["there"], "|", p["here"])
+        if not good:
+            continue
+        if calls + 1 > limit:
+            break
+        calls += 1
+        try:
+            choice, verdicts, why = edit.edit(good, by_id, shown, slot)
+        except model.ModelError as e:
+            log["errors"].append(f"редактор: {e}")
+            continue
+        for n, p in enumerate(good, 1):
+            v = verdicts.get(n, {})
+            if n == choice:
+                continue
+            bad = v.get("verdict") == "брак"
+            refuse(p, "редактор", "брак" if bad else "не выбрана", v.get("reason") or why)
+            if bad:
+                notes.append(f"Там. {p['there_tpl']} Здесь. {p['here_tpl']} — {v.get('reason')}")
+                burnt.add(p["there_id"])
+            say("редактор:", "брак" if bad else "не выбрана", "|", p["there"], "|", p["here"], "|", v.get("reason"))
+        if choice:
+            p = good[choice - 1]
+            p["between"] = verdicts.get(choice, {}).get("between")
+            p["why"] = why
+            log["calls"] = calls
+            return p, why
+    log["calls"] = calls
+    return None, "ни одна пара не прошла проверку"
+
+
+def new_log(slot, mode):
+    return {
+        "slot": slot, "mode": mode, "started": iso(utcnow()),
+        "github_run": os.environ.get("GITHUB_RUN_ID"), "event": os.environ.get("EVENT"),
+        "errors": [], "refused": [], "left": [], "drafts": 0, "calls": 0,
+    }
+
+
+def gather(slot, log, folder="data/candidates"):
+    now = utcnow()
+    raw, status = collect(now)
+    facts, dropped = derive(raw, now)
+    failed = {k: v for k, v in status.items() if v != "ok"}
+    log["sources"] = {"ok": len(status) - len(failed), "total": len(status), "failed": failed}
+    log["candidates"] = {
+        "there": sum(f["side"] == "there" for f in facts),
+        "here": sum(f["side"] == "here" for f in facts),
+    }
+    base.write_json(f"{folder}/{slot.replace(':', '')}.json",
+                    {"slot": slot, "at": iso(now), "sources": status, "dropped": dropped, "facts": facts})
+    say(f"источники {log['sources']['ok']} из {log['sources']['total']}, фактов", log["candidates"])
+    return raw, facts
+
+
+def finish(log, outcome, reason=None, **extra):
+    refused = log.pop("refused")
+    for r in refused:
+        append(REJECTED, r)
+    spend = [r for r in rows(base.SPEND) if r["slot"] == log["slot"] and r["at"] >= log["started"]]
+    log.update(
+        outcome=outcome, reason=reason, refused=len(refused), finished=iso(utcnow()),
+        tokens={"in": sum(r["in"] for r in spend), "out": sum(r["out"] for r in spend)},
+        usd=round(sum(r["usd"] for r in spend), 5), **extra,
+    )
+    append(RUNS, log)
+    say("итог:", outcome, reason or "", extra.get("link", ""))
+
+
+def issue(slot, at=None, mode="issue"):
+    """Полный выпуск. at — момент публикации: ждём его, чтобы время в посте было ровным."""
+    if any(r["slot"] == slot and r["outcome"] in DONE for r in rows(RUNS)):
+        say("слот уже отработан:", slot)
+        return 0
+    log = new_log(slot, mode)
+    say("слот", slot, "проверок в автотесте:", verify.selftest())
+    try:
+        raw, facts = gather(slot, log)
+        recent = rows(PUBLISHED)
+        pair, why = choose(facts, recent, slot, log)
+    except model.BudgetError as e:
+        finish(log, "skipped", str(e))
+        return 0
+    if not pair:
+        finish(log, "skipped", why)
+        return 0
+
+    if at and at > utcnow():
+        time.sleep(max(0, (at - utcnow()).total_seconds()))
+
+    # Время идёт: «до рассвета» пересчитывается на момент отправки.
+    now = utcnow()
+    facts, _ = derive(raw, now)
+    by_id = {f["id"]: f for f in facts}
+    t, h = by_id.get(pair["there_id"]), by_id.get(pair["here_id"])
+    if not t or not h:
+        finish(log, "skipped", "факт устарел, пока собирался выпуск")
+        return 0
+    try:
+        pair["there"] = verify.check_line(pair["there_tpl"], t, "there")
+        pair["here"] = verify.check_line(pair["here_tpl"], h, "here")
+    except verify.Reject as e:
+        finish(log, "skipped", f"после пересчёта: {e.reason}")
+        return 0
+
+    # Последний взгляд на сам канал: не вышло ли что-то меньше получаса назад.
+    gap = SETTINGS["min_gap_minutes"] * 60
+    issued = {r["message_id"] for r in recent}
+    times = [dt.datetime.fromisoformat(r["at"]) for r in recent]
+    for p in publish.safe_page() or []:
+        if p["at"] and p["text"].startswith("Там") and p["id"] not in issued:
+            times.append(p["at"])
+    if times and (utcnow() - max(times)).total_seconds() < gap - 60:
+        finish(log, "skipped", "с прошлого выпуска не прошло тридцати минут")
+        return 0
+
+    at_msk = msk()
+    text = publish.compose(pair, t["rubric"], at_msk, t["link"], h["link"])
+    try:
+        mid = publish.send(text, pair["there"][:40])
+    except publish.TelegramError as e:
+        finish(log, "failed", str(e))
+        return 0
+    append(PUBLISHED, {
+        "n": len(recent) + 1, "slot": slot, "at": iso(utcnow()), "message_id": mid, "link": publish.link(mid),
+        "rubric": t["rubric"], "there": pair["there"], "here": pair["here"],
+        "there_tpl": pair["there_tpl"], "here_tpl": pair["here_tpl"],
+        "there_id": t["id"], "there_place": t["place"], "there_metric": t["metric"],
+        "here_id": h["id"], "here_metric": h["metric"],
+        "occasion": pair["occasion"], "junction": pair["junction"], "between": pair.get("between"),
+        "editor": pair.get("why"),
+        "sources": [{"side": "там", "name": t["source"], "kind": t["kind"], "link": t["link"]},
+                    {"side": "здесь", "name": h["source"], "kind": h["kind"], "link": h["link"]}],
+        "github_run": os.environ.get("GITHUB_RUN_ID"),
+    })
+    finish(log, "published", None, message_id=mid, link=publish.link(mid))
+    return 0
+
+
+def dry(n):
+    """Несколько выпусков подряд без публикации: смотрим, как звучит."""
+    stamp = f"{msk():%Y-%m-%dT%H%M}"
+    out, recent = [], rows(PUBLISHED)
+    log = new_log(f"dry-{stamp}", "dry")
+    say("автотест:", verify.selftest())
+    raw, facts = gather(f"dry-{stamp}", log, "data/dry")
+    for k in range(n):
+        one = new_log(f"dry-{stamp}", "dry")
+        try:
+            pair, why = choose(facts, recent, f"dry-{stamp}", one)
+        except model.BudgetError as e:
+            say(e)
+            break
+        by_id = {f["id"]: f for f in facts}
+        if pair:
+            t, h = by_id[pair["there_id"]], by_id[pair["here_id"]]
+            say(f"{k + 1}. Там. {pair['there']} Здесь. {pair['here']}")
+            recent = recent + [{**pair, "there_place": t["place"], "there_metric": t["metric"],
+                                "here_metric": h["metric"], "message_id": None, "at": iso(utcnow())}]
+        else:
+            say(f"{k + 1}. пусто:", why)
+        out.append({"pair": pair, "why": why, "refused": one["refused"], "left": one["left"],
+                    "errors": one["errors"], "calls": one["calls"]})
+        base.write_json(f"data/dry/result-{stamp}.json", out)
+    say("потрачено сегодня, долларов:", round(model.spent_today(), 4))
+    return 0
+
+
+# --- расписание ------------------------------------------------------------
+
+def launch_slots():
+    c = SETTINGS["launch"]
+    t, end = parse_msk(c["first_slot"]), parse_msk(c["until"])
+    out = []
+    while t <= end:
+        out.append(t)
+        t += dt.timedelta(minutes=c["interval_minutes"])
+    return out
+
+
+def pending_slot():
+    """Ближайший незакрытый слот дня запуска. Слот открыт ещё двадцать минут после начала."""
+    done = {r["slot"] for r in rows(RUNS) if r["outcome"] in DONE}
+    for t in launch_slots():
+        if slot_id(t) not in done and utcnow() < t + dt.timedelta(minutes=20):
+            return t
+    return None
+
+
+def run_issue(t):
+    env = dict(os.environ, AIR_AT=iso(t))
+    try:
+        subprocess.run([sys.executable, os.path.abspath(__file__), "issue", slot_id(t)], env=env, timeout=1500)
+    except subprocess.TimeoutExpired:
+        say("выпуск завис и снят:", slot_id(t))
+        append(RUNS, {"slot": slot_id(t), "outcome": "failed", "reason": "зависание", "finished": iso(utcnow())})
+    repo.save(f"эфир: слот {slot_id(t)}")
+
+
+def loop():
+    """День запуска: один job ждёт слоты и выпускает. После каждого слота берёт свежий код."""
+    t0 = float(os.environ.setdefault("AIR_T0", str(time.time())))
+    if not os.environ.get("AIR_STANDBY"):
+        os.environ["AIR_STANDBY"] = "1"
+        say("дублёр в очереди:", repo.dispatch("auto"))
+    lead = dt.timedelta(minutes=SETTINGS["lead_minutes"])
+    t = pending_slot()
+    if t is None:
+        say("слотов дня запуска больше нет")
+        return 0
+    if (t - utcnow()).total_seconds() + 900 > JOB_LIMIT - (time.time() - t0):
+        say("время job заканчивается, дальше дублёр")
+        return 0
+    say("жду слот", slot_id(t))
+    seen, tick = repo.head(), 0
+    while utcnow() < t - lead:
+        time.sleep(min(30, max(1, (t - lead - utcnow()).total_seconds())))
+        tick += 1
+        if tick % 8 == 0:
+            repo.pull()
+            if repo.head() != seen:
+                os.execv(sys.executable, [sys.executable, os.path.abspath(__file__), "loop"])
+    repo.pull()
+    run_issue(t)
+    os.execv(sys.executable, [sys.executable, os.path.abspath(__file__), "loop"])
+
+
+def regular():
+    """Штатный режим: один выпуск в 23:00. Запуск раньше времени ждёт, опоздавший выходит сразу."""
+    c = SETTINGS["regular"]
+    hh, mm = map(int, c["time"].split(":"))
+    now = msk()
+    for day in (now.date() - dt.timedelta(days=1), now.date()):
+        t = dt.datetime(day.year, day.month, day.day, hh, mm, tzinfo=base.TZ)
+        if t < parse_msk(SETTINGS["launch"]["until"]):
+            continue
+        early, late = t - dt.timedelta(minutes=c["wait_minutes"]), t + dt.timedelta(minutes=c["grace_minutes"])
+        done = any(r["slot"] == slot_id(t) and r["outcome"] in DONE for r in rows(RUNS))
+        if early <= now <= late and not done:
+            lead = t - dt.timedelta(minutes=SETTINGS["lead_minutes"])
+            if utcnow() < lead:
+                say("жду слот", slot_id(t))
+                time.sleep((lead - utcnow()).total_seconds())
+                repo.pull()
+            run_issue(t)
+            return 0
+    say("слот не открыт, выхожу")
+    return 0
+
+
+def setup():
+    """Описание канала и закреп «Как это устроено»."""
+    about = base.read_text("editorial", "about.txt").strip()
+    pinned = base.read_text("editorial", "pinned.html").strip()
+    state = {}
+    if os.path.exists(base.path("data/channel.json")):
+        state = base.load_yaml("data", "channel.json") or {}
+    try:
+        publish.api("setChatDescription", chat_id=base.CHANNEL, description=about)
+        say("описание поставлено")
+    except publish.TelegramError as e:
+        say("описание:", e)
+    if state.get("pinned_id"):
+        try:
+            publish.api("editMessageText", chat_id=base.CHANNEL, message_id=state["pinned_id"], text=pinned,
+                        parse_mode="HTML", link_preview_options={"is_disabled": True})
+            say("закреп обновлён")
+        except publish.TelegramError as e:
+            say("закреп:", e)
+    else:
+        mid = publish.send(pinned, "Как это устроено")
+        state["pinned_id"] = mid
+        base.write_json("data/channel.json", state)
+        publish.api("pinChatMessage", chat_id=base.CHANNEL, message_id=mid, disable_notification=True)
+        say("закреп поставлен:", publish.link(mid))
+    state["about"], state["at"] = about, iso(utcnow())
+    base.write_json("data/channel.json", state)
+    repo.save("канал: описание и закреп")
+    return 0
+
+
+def main():
+    mode = sys.argv[1] if len(sys.argv) > 1 else "auto"
+    args = sys.argv[2:]
+    if mode == "auto":
+        until = parse_msk(SETTINGS["launch"]["until"]) + dt.timedelta(minutes=20)
+        mode = "loop" if utcnow() < until and pending_slot() else "regular"
+    if mode == "loop":
+        return loop()
+    if mode == "regular":
+        return regular()
+    if mode == "issue":
+        at = os.environ.get("AIR_AT")
+        return issue(args[0], dt.datetime.fromisoformat(at) if at else None)
+    if mode == "once":
+        return issue(slot_id(msk()), mode="once")
+    if mode == "dry":
+        return dry(int(args[0]) if args and args[0].isdigit() else 3)
+    if mode == "setup":
+        return setup()
+    if mode in ("stats", "report"):
+        from pipeline import stats
+
+        return stats.main()
+    say("неизвестный режим:", mode)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

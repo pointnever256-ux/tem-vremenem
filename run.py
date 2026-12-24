@@ -12,27 +12,29 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 
 
 def trigger_mode():
+    """Первая строка trigger/mode.txt: режим и его параметры, например «dry 4»."""
     path = os.path.join(ROOT, "trigger", "mode.txt")
     if not os.path.exists(path):
-        return "auto"
+        return ["auto"]
     with open(path, encoding="utf-8") as f:
-        words = f.read().split()
-    return words[0] if words else "auto"
+        words = f.readline().split()
+    return words or ["auto"]
 
 
 def main():
-    mode = (os.environ.get("MODE") or "auto").strip() or "auto"
+    words = (os.environ.get("MODE") or "auto").split() or ["auto"]
     event = os.environ.get("EVENT", "")
-    if mode == "auto" and event == "push":
-        mode = trigger_mode()
-    print(f"режим: {mode}, событие: {event}", flush=True)
+    if words == ["auto"] and event == "push":
+        words = trigger_mode()
+    mode, args = words[0], words[1:]
+    print(f"режим: {' '.join(words)}, событие: {event}", flush=True)
 
     if mode == "preflight":
         return subprocess.call([sys.executable, os.path.join(ROOT, "preflight", "preflight.py")])
 
     air = os.path.join(ROOT, "pipeline", "air.py")
     if os.path.exists(air):
-        return subprocess.call([sys.executable, air, mode])
+        return subprocess.call([sys.executable, air, mode, *args])
 
     print("пайплайн ещё не собран, выхожу")
     return 0

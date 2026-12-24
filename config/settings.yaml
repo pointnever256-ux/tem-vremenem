@@ -1,0 +1,42 @@
+# Настройки эфира. Время московское, если не сказано иное.
+
+launch:                       # день запуска: обкатка пайплайна
+  first_slot: "2026-12-25T04:00"
+  until: "2026-12-25T14:00"
+  interval_minutes: 45        # первый выпуск позже 03:30, поэтому шаг 45 минут
+  misfit_slot: "2026-12-25T13:00"   # в этот слот выходит рубрика «не вышло»
+
+regular:                      # штатный режим после дня запуска
+  time: "23:00"
+  wait_minutes: 100           # запуск пришёл раньше слота: ждём не дольше этого
+  grace_minutes: 180          # запуск опоздал: слот ещё открыт
+  misfit_weekday: 6           # «не вышло» раз в неделю, в воскресенье (0 — понедельник)
+
+min_gap_minutes: 30           # между выпусками не меньше
+lead_minutes: 4               # за сколько до слота начинается сборка
+repeat_window: 5              # место и метрика не повторяются столько выпусков подряд
+
+limits:
+  there: 140
+  here: 90
+
+model:
+  writer: "claude-sonnet-5-6"
+  editor: "claude-sonnet-5-6"
+  writer_effort: "high"
+  editor_effort: "medium"
+  max_tokens: 8000
+  max_calls_per_issue: 6
+  tries_per_pair: 3
+  pairs_per_issue: 2
+  daily_usd_limit: 3.0
+  # Цены в долларах за миллион токенов, проверены 25.12.2026:
+  # https://platform.claude.com/docs/en/about-claude/pricing
+  usd_per_mtok:
+    input: 2.0
+    output: 10.0
+    cache_write: 2.5
+    cache_read: 0.1
+
+telegram:
+  silent: true                # без звука: канал читают ночью
