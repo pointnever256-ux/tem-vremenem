@@ -156,7 +156,7 @@ def finish(log, outcome, reason=None, **extra):
 
 def issue(slot, at=None, mode="issue"):
     """Полный выпуск. at — момент публикации: ждём его, чтобы время в посте было ровным."""
-    if any(r["slot"] == slot and r["outcome"] in DONE for r in rows(RUNS)):
+    if slot in closed_slots():
         say("слот уже отработан:", slot)
         return 0
     log = new_log(slot, mode)
@@ -256,18 +256,35 @@ def dry(n):
 # --- расписание ------------------------------------------------------------
 
 def launch_slots():
+    """Слоты дня запуска. Если слот пропущен, через полчаса открывается ещё один:
+    это новый выпуск на новых данных, а не досылка старого."""
     c = SETTINGS["launch"]
     t, end = parse_msk(c["first_slot"]), parse_msk(c["until"])
     out = []
     while t <= end:
         out.append(t)
         t += dt.timedelta(minutes=c["interval_minutes"])
-    return out
+    lost = {r["slot"] for r in rows(RUNS) if r["outcome"] != "published"}
+    half = dt.timedelta(minutes=SETTINGS["min_gap_minutes"])
+    if c["interval_minutes"] >= 2 * SETTINGS["min_gap_minutes"]:
+        out += [t + half for t in out if slot_id(t) in lost and t + half < end]
+    return sorted(out)
+
+
+def closed_slots():
+    """Слот закрыт, если выпуск вышел, пропущен или дважды сломался."""
+    fails, done = {}, set()
+    for r in rows(RUNS):
+        if r["outcome"] in DONE:
+            done.add(r["slot"])
+        else:
+            fails[r["slot"]] = fails.get(r["slot"], 0) + 1
+    return done | {s for s, n in fails.items() if n >= 2}
 
 
 def pending_slot():
     """Ближайший незакрытый слот дня запуска. Слот открыт ещё двадцать минут после начала."""
-    done = {r["slot"] for r in rows(RUNS) if r["outcome"] in DONE}
+    done = closed_slots()
     for t in launch_slots():
         if slot_id(t) not in done and utcnow() < t + dt.timedelta(minutes=20):
             return t
@@ -276,11 +293,18 @@ def pending_slot():
 
 def run_issue(t):
     env = dict(os.environ, AIR_AT=iso(t))
+    why = None
     try:
-        subprocess.run([sys.executable, os.path.abspath(__file__), "issue", slot_id(t)], env=env, timeout=1500)
+        r = subprocess.run([sys.executable, os.path.abspath(__file__), "issue", slot_id(t)], env=env, timeout=1500)
+        if r.returncode:
+            why = f"скрипт упал, код {r.returncode}"
     except subprocess.TimeoutExpired:
-        say("выпуск завис и снят:", slot_id(t))
-        append(RUNS, {"slot": slot_id(t), "outcome": "failed", "reason": "зависание", "finished": iso(utcnow())})
+        why = "выпуск завис и снят"
+    if why:
+        say(why, slot_id(t))
+        append(RUNS, {"slot": slot_id(t), "mode": "issue", "outcome": "failed", "reason": why,
+                      "finished": iso(utcnow()), "github_run": os.environ.get("GITHUB_RUN_ID")})
+        time.sleep(20)
     repo.save(f"эфир: слот {slot_id(t)}")
 
 
@@ -290,6 +314,11 @@ def loop():
     if not os.environ.get("AIR_STANDBY"):
         os.environ["AIR_STANDBY"] = "1"
         say("дублёр в очереди:", repo.dispatch("auto"))
+    if not os.path.exists(base.path("data/channel.json")):
+        try:
+            setup()
+        except Exception as e:  # noqa: BLE001
+            say("закреп не поставлен:", type(e).__name__, e)
     lead = dt.timedelta(minutes=SETTINGS["lead_minutes"])
     t = pending_slot()
     if t is None:
@@ -322,8 +351,7 @@ def regular():
         if t < parse_msk(SETTINGS["launch"]["until"]):
             continue
         early, late = t - dt.timedelta(minutes=c["wait_minutes"]), t + dt.timedelta(minutes=c["grace_minutes"])
-        done = any(r["slot"] == slot_id(t) and r["outcome"] in DONE for r in rows(RUNS))
-        if early <= now <= late and not done:
+        if early <= now <= late and slot_id(t) not in closed_slots():
             lead = t - dt.timedelta(minutes=SETTINGS["lead_minutes"])
             if utcnow() < lead:
                 say("жду слот", slot_id(t))

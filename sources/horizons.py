@@ -66,4 +66,6 @@ def body(name, now):
             )
     if len(rows) < 2:
         raise SourceError("таблица не разобрана")
-    return {"url": url, "link": url, "rows": rows}
+    # Читателю та же таблица, но текстом и в километрах.
+    link = url.replace("format=json", "format=text") + "&RANGE_UNITS=%27KM%27"
+    return {"url": url, "link": link, "rows": rows}

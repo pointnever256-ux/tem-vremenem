@@ -61,40 +61,60 @@ def _daily_extreme(lat, lon, day0, highest):
     pick = max if highest else min
     alts = [(altitude("sun", lat, lon, day0 + dt.timedelta(minutes=10 * i)), i) for i in range(144)]
     a, i = pick(alts)
-    t = day0 + dt.timedelta(minutes=10 * i)
-    # уточнение до минуты
-    return pick((altitude("sun", lat, lon, t + dt.timedelta(minutes=k)), t + dt.timedelta(minutes=k))
-                for k in range(-10, 11))
+    # уточнение золотым сечением: у границы полярной ночи решают доли секунды дуги
+    sign = -1 if highest else 1
+    lo, hi = day0 + dt.timedelta(minutes=10 * i - 10), day0 + dt.timedelta(minutes=10 * i + 10)
+    g = (math.sqrt(5) - 1) / 2
+    for _ in range(24):
+        c, e = hi - (hi - lo) * g, lo + (hi - lo) * g
+        if sign * altitude("sun", lat, lon, c) < sign * altitude("sun", lat, lon, e):
+            hi = e
+        else:
+            lo = c
+    t = lo + (hi - lo) / 2
+    return altitude("sun", lat, lon, t), t
 
 
 def polar(lat, lon, now, limit=230):
-    """Полярная ночь или день: когда началось и когда закончится. Иначе None."""
-    limit_alt = math.degrees(RISE_ALT)
-    start = now.replace(minute=0, second=0, microsecond=0)
-    hi, _ = _daily_extreme(lat, lon, start - dt.timedelta(hours=12), True)
-    lo, _ = _daily_extreme(lat, lon, start - dt.timedelta(hours=12), False)
-    if hi < limit_alt:
-        state, highest, crossed = "night", True, lambda a: a >= limit_alt
-    elif lo > limit_alt:
-        state, highest, crossed = "day", False, lambda a: a <= limit_alt
+    """Полярная ночь или день: когда началось и когда закончится. Иначе None.
+
+    Сутки отсчитываются по местному Солнцу: искомая точка (полдень для ночи,
+    полночь для дня) всегда стоит в середине окна, а не на его краю.
+    """
+    edge_alt = math.degrees(RISE_ALT)
+    noon = (12 - lon / 15) % 24
+
+    def window(highest):
+        t = now.replace(hour=0, minute=0, second=0, microsecond=0)
+        t += dt.timedelta(hours=(noon - 12) % 24 if highest else noon)
+        while t > now:
+            t -= dt.timedelta(days=1)
+        return t
+
+    hi, _ = _daily_extreme(lat, lon, window(True), True)
+    lo, _ = _daily_extreme(lat, lon, window(False), False)
+    if hi < edge_alt:
+        state, highest = "night", True
+    elif lo > edge_alt:
+        state, highest = "day", False
     else:
         return None
+    base = window(highest)
 
     def edge(sign):
         for n in range(1, limit):
-            day0 = start - dt.timedelta(hours=12) + sign * dt.timedelta(days=n)
-            a, t = _daily_extreme(lat, lon, day0, highest)
-            if crossed(a):
-                # граница внутри этих суток: ищем саму минуту пересечения
-                lo_t, hi_t = (t - dt.timedelta(hours=12), t) if sign > 0 else (t, t + dt.timedelta(hours=12))
-                want = _sun_up(lat, lon, hi_t)
+            a, t = _daily_extreme(lat, lon, base + sign * dt.timedelta(days=n), highest)
+            if (a >= edge_alt) if highest else (a <= edge_alt):
+                # пересечение горизонта — между этой точкой и нашей стороной
+                near, far = t, t - sign * dt.timedelta(hours=12)
+                want = _sun_up(lat, lon, near)
                 for _ in range(24):
-                    mid = lo_t + (hi_t - lo_t) / 2
+                    mid = near + (far - near) / 2
                     if _sun_up(lat, lon, mid) == want:
-                        hi_t = mid
+                        near = mid
                     else:
-                        lo_t = mid
-                return hi_t
+                        far = mid
+                return near
         return None
 
     return {"state": state, "since": edge(-1), "until": edge(+1)}

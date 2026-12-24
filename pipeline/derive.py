@@ -204,7 +204,7 @@ def moon_closest(d):
     when = {0: "сегодня", 1: "вчера", 2: "позавчера"}.get((d.msk.date() - at.date()).days)
     need(when, "перигей был давно")
     link = almanac_link("moon", p["at"])
-    line = f"{when} луна подошла к земле на {{moon_min}}. ближе она будет {{moon_closer}}."
+    line = f"{when} луна была в {{moon_min}} от земли. ближе она подойдёт {{moon_closer}}."
     values = {"moon_min": ru.km(p["km"]), "moon_closer": ru.day_month(after[1].astimezone(TZ), d.msk)}
     if before:
         line += " так близко она не была с {moon_before}."
@@ -291,7 +291,7 @@ def flybys(d):
         # cd — динамическое время, оно впереди UTC на 69 секунд
         at = dt.datetime.strptime(r["cd"], "%Y-%b-%d %H:%M").replace(tzinfo=UTC) - dt.timedelta(seconds=69)
         hours = (d.now - at).total_seconds() / 3600
-        if not 0 <= hours <= 20:
+        if not (0.25 <= hours <= 20 or -12 <= hours <= -0.25):
             continue
         sigma = r.get("t_sigma_f", "")
         if not (sigma.startswith("<") or sigma in ("00:01", "00:02", "00:03", "00:04", "00:05")):
@@ -304,7 +304,8 @@ def flybys(d):
         d.add(
             f"flyby_{idx}", "there", "небо", f"asteroid:{r['des']}", "пролёт",
             ["событие без свидетелей", "расстояние"],
-            f"астероид {{{k}}} прошёл мимо земли {{{k}_at}}. до него было {{{k}_km}}.",
+            f"астероид {{{k}}} прошёл мимо земли {{{k}_at}}. до него было {{{k}_km}}." if hours > 0 else
+            f"астероид {{{k}}} пройдёт мимо земли {{{k}_at}}. до него будет {{{k}_km}}.",
             {k: r["des"].replace(" ", ru.NB), f"{k}_at": ru.day_clock(at.astimezone(TZ), d.msk),
              f"{k}_km": ru.km(km)},
             "JPL CNEOS", c["link"], at, "расчёт", [], {"km": km, "h": r.get("h"), "sigma": sigma},
@@ -574,10 +575,10 @@ def window(d):
     cloud = in_range(c["cloud_cover"], 0, 100, "облачность")
     run = 0
     for x in reversed(series["cloud_cover"]):
-        if x is None or x < 95:
+        if x is None or x < 99:
             break
         run += 1
-    if cloud >= 95 and run >= 6:
+    if cloud >= 99 and run >= 6:
         put("here_overcast", "облака", "сплошные облака, без просвета {overcast}.",
             {"overcast": ru.count(run, "h", "acc")}, ["отсутствие"], link=month_link, basis={"hours": run})
         if almanac.altitude("moon", LAT, LON, d.now) > 8:
@@ -623,7 +624,7 @@ def window(d):
         if v >= 60:
             break
         n += 1
-    if n >= 2:
+    if n >= 2 and (now < rise or cloud >= 90):
         put("here_sunless", "дни без солнца", "солнца не видно {sunless}.", {"sunless": ru.count(n, "d", "acc")},
             ["отсутствие", "ожидание"], link=month_link, basis={"days": n})
     month = [v for x, v in past if x.month == today.month and x.year == today.year]

@@ -1,1 +1,1 @@
-dry 4
+auto
