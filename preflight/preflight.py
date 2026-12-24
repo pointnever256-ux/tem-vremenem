@@ -14,7 +14,7 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "data", "preflight.json")
-UA = "tem-vremenem/0.1 (учебный некоммерческий проект)"
+UA = "tem-vremenem/0.1 (+https://github.com/pointnever256-ux/tem-vremenem)"
 
 TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 KEY = os.environ.get("ANTHROPIC_API_KEY", "").strip()
