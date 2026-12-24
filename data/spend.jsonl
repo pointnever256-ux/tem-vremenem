@@ -1,0 +1,8 @@
+{"at": "2026-12-24T23:38:20+00:00", "day": "2026-12-25", "slot": "dry-2026-12-25T0237", "role": "writer", "model": "claude-sonnet-5-6", "in": 8344, "out": 3116, "usd": 0.047848, "stop": "end_turn"}
+{"at": "2026-12-24T23:38:28+00:00", "day": "2026-12-25", "slot": "dry-2026-12-25T0237", "role": "editor", "model": "claude-sonnet-5-6", "in": 4610, "out": 1086, "usd": 0.02008, "stop": "end_turn"}
+{"at": "2026-12-24T23:38:43+00:00", "day": "2026-12-25", "slot": "dry-2026-12-25T0237", "role": "writer", "model": "claude-sonnet-5-6", "in": 8265, "out": 2073, "usd": 0.03726, "stop": "end_turn"}
+{"at": "2026-12-24T23:38:53+00:00", "day": "2026-12-25", "slot": "dry-2026-12-25T0237", "role": "editor", "model": "claude-sonnet-5-6", "in": 4647, "out": 1366, "usd": 0.022954, "stop": "end_turn"}
+{"at": "2026-12-24T23:39:10+00:00", "day": "2026-12-25", "slot": "dry-2026-12-25T0237", "role": "writer", "model": "claude-sonnet-5-6", "in": 8044, "out": 2502, "usd": 0.041108, "stop": "end_turn"}
+{"at": "2026-12-24T23:39:14+00:00", "day": "2026-12-25", "slot": "dry-2026-12-25T0237", "role": "editor", "model": "claude-sonnet-5-6", "in": 4369, "out": 407, "usd": 0.012808, "stop": "end_turn"}
+{"at": "2026-12-24T23:39:35+00:00", "day": "2026-12-25", "slot": "dry-2026-12-25T0237", "role": "writer", "model": "claude-sonnet-5-6", "in": 7981, "out": 2627, "usd": 0.042232, "stop": "end_turn"}
+{"at": "2026-12-24T23:39:41+00:00", "day": "2026-12-25", "slot": "dry-2026-12-25T0237", "role": "editor", "model": "claude-sonnet-5-6", "in": 4594, "out": 675, "usd": 0.015938, "stop": "end_turn"}
