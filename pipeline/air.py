@@ -101,7 +101,8 @@ def choose(facts, recent, slot, log):
             if n == choice:
                 continue
             bad = v.get("verdict") == "брак"
-            refuse(p, "редактор", "брак" if bad else "не выбрана", v.get("reason") or why)
+            kind = v.get("defect") if v.get("defect") not in (None, "нет") else "брак"
+            refuse(p, "редактор", kind if bad else "не выбрана", v.get("reason") or why)
             if bad:
                 notes.append(f"Там. {p['there_tpl']} Здесь. {p['here_tpl']} — {v.get('reason')}")
                 burnt.add(p["there_id"])
@@ -305,7 +306,24 @@ def run_issue(t):
         append(RUNS, {"slot": slot_id(t), "mode": "issue", "outcome": "failed", "reason": why,
                       "finished": iso(utcnow()), "github_run": os.environ.get("GITHUB_RUN_ID")})
         time.sleep(20)
+    count()
     repo.save(f"эфир: слот {slot_id(t)}")
+
+
+def count(*args):
+    """Статистика после каждого выпуска. Её сбой выпуску не мешает."""
+    try:
+        subprocess.run([sys.executable, os.path.abspath(__file__), "stats", *args], timeout=300)
+    except Exception as e:  # noqa: BLE001
+        say("статистика не посчитана:", type(e).__name__)
+
+
+def maybe_freeze():
+    """В 13:30 цифры аудитории фиксируются как есть."""
+    at = SETTINGS["launch"].get("freeze_at")
+    if at and utcnow() >= parse_msk(at) and not os.path.exists(base.path("docs/stats-frozen.json")):
+        count("freeze")
+        repo.save("статистика зафиксирована")
 
 
 def loop():
@@ -331,6 +349,7 @@ def loop():
     seen, tick = repo.head(), 0
     while utcnow() < t - lead:
         time.sleep(min(30, max(1, (t - lead - utcnow()).total_seconds())))
+        maybe_freeze()
         tick += 1
         if tick % 8 == 0:
             repo.pull()

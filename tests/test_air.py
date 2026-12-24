@@ -48,7 +48,8 @@ def pair(t, h, there, here):
 
 def verdict(n, choice, bad=()):
     return {"pairs": [{"number": i, "outside_data": "", "between": "", "language": "",
-                       "verdict": "брак" if i in bad else "годится", "reason": "проверка"} for i in range(1, n + 1)],
+                       "verdict": "брак" if i in bad else "годится",
+                       "defect": "случайная пара" if i in bad else "нет", "reason": "проверка"} for i in range(1, n + 1)],
             "choice": choice, "why": "проверка"}
 
 

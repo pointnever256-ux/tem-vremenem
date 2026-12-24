@@ -6,6 +6,9 @@
 from . import model
 from .base import SETTINGS, read_text
 
+KINDS = ["нет", "вне данных", "оценка или метафора", "строка объясняет строку", "случайная пара",
+         "неясно", "ошибка языка", "похоже на недавнее"]
+
 ROLE = """
 
 ---
@@ -38,13 +41,15 @@ def schema(n):
                 "items": {
                     "type": "object",
                     "additionalProperties": False,
-                    "required": ["number", "outside_data", "between", "language", "verdict", "reason"],
+                    "required": ["number", "outside_data", "between", "language", "verdict", "defect", "reason"],
                     "properties": {
                         "number": {"type": "integer", "enum": list(range(1, n + 1))},
                         "outside_data": {"type": "string", "description": "Утверждение вне данных, цитатой. Если нет — пусто."},
                         "between": {"type": "string", "description": "Что происходит между строками, до десяти слов. Если ничего — пусто."},
                         "language": {"type": "string", "description": "Ошибка языка или неясность. Если нет — пусто."},
                         "verdict": {"type": "string", "enum": ["годится", "брак"]},
+                        "defect": {"type": "string", "enum": KINDS,
+                                   "description": "Вид брака. Для годной пары — «нет»."},
                         "reason": {"type": "string", "description": "Причина решения, одной фразой до 120 знаков."},
                     },
                 },
