@@ -113,7 +113,17 @@ air.issue("2026-12-25T07:00")
 assert base.rows(base.RUNS)[-1]["outcome"] == "failed"
 print("сбой Telegram:", base.rows(base.RUNS)[-1]["reason"])
 
-# 7. расписание: пропущенный слот открывает ещё один через полчаса
+# 7. рубрика «не вышло»: зачёркнутая пара, причина и счёт
+publish.api = api
+fresh = base.rows(base.PUBLISHED)
+answers[:] = [{"number": 1, "reason": "два случайных показания"}]
+air.issue("2026-12-25T13:00")
+r = base.rows(base.RUNS)[-1]
+assert r["outcome"] == "published" and r["mode"] == "misfit", r
+assert "<s>Там." in sent[-1] and "{" not in sent[-1], sent[-1]
+print("\n" + sent[-1] + "\n")
+
+# 8. расписание: пропущенный слот открывает ещё один через полчаса
 slots = [air.slot_id(t) for t in air.launch_slots()]
 print("слоты:", " ".join(s[-5:] for s in slots))
 assert "2026-12-25T05:30" in slots and "2026-12-25T03:30" not in slots

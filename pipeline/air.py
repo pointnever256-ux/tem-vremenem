@@ -11,13 +11,14 @@
 """
 import datetime as dt
 import os
+import re
 import subprocess
 import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from pipeline import base, edit, model, publish, repo, verify, write  # noqa: E402
+from pipeline import base, edit, misfit, model, publish, repo, verify, write  # noqa: E402
 from pipeline.base import PUBLISHED, REJECTED, RUNS, SETTINGS, append, iso, msk, parse_msk, rows, utcnow  # noqa: E402
 from pipeline.collect import collect  # noqa: E402
 from pipeline.derive import derive  # noqa: E402
@@ -155,16 +156,64 @@ def finish(log, outcome, reason=None, **extra):
     say("итог:", outcome, reason or "", extra.get("link", ""))
 
 
+def quiet_since(recent):
+    """Сколько секунд прошло с прошлого выпуска — по журналу и по самому каналу."""
+    issued = {r["message_id"] for r in recent}
+    times = [dt.datetime.fromisoformat(r["at"]) for r in recent]
+    for p in publish.safe_page() or []:
+        if p["at"] and p["text"].startswith(("Там", "Не вышло")) and p["id"] not in issued:
+            times.append(p["at"])
+    return (utcnow() - max(times)).total_seconds() if times else 1e9
+
+
+def misfit_issue(slot, at, days):
+    """Рубрика «не вышло». Если показать нечего, слот отдаётся обычному выпуску."""
+    log = new_log(slot, "misfit")
+    try:
+        m = misfit.compose(slot, days)
+    except (model.ModelError, model.BudgetError) as e:
+        say("«не вышло» не собралась:", e)
+        return False
+    if not m:
+        say("для «не вышло» мало брака")
+        return False
+    if at and at > utcnow():
+        time.sleep(max(0, (at - utcnow()).total_seconds()))
+        m["text"] = re.sub(r"не вышло · \d\d\.\d\d, \d\d:\d\d", f"не вышло · {msk():%d.%m, %H:%M}", m["text"])
+    recent = rows(PUBLISHED)
+    if quiet_since(recent) < SETTINGS["min_gap_minutes"] * 60 - 60:
+        finish(log, "skipped", "с прошлого выпуска не прошло тридцати минут")
+        return True
+    try:
+        mid = misfit.send(m)
+    except publish.TelegramError as e:
+        finish(log, "failed", str(e))
+        return True
+    append(PUBLISHED, {
+        "n": len(recent) + 1, "slot": slot, "at": iso(utcnow()), "message_id": mid, "link": publish.link(mid),
+        "rubric": "не вышло", "there": m["there"], "here": m["here"], "reason": m["reason"],
+        "there_id": None, "there_place": None, "there_metric": None, "here_id": None, "here_metric": None,
+        "occasion": None, "junction": None, "shows": m["of"], "refused": m["refused"], "written": m["written"],
+        "sources": [{"side": "журнал", "name": "журнал брака", "kind": "журнал", "link": misfit.JOURNAL}],
+        "github_run": os.environ.get("GITHUB_RUN_ID"),
+    })
+    finish(log, "published", None, message_id=mid, link=publish.link(mid))
+    return True
+
+
 def issue(slot, at=None, mode="issue"):
     """Полный выпуск. at — момент публикации: ждём его, чтобы время в посте было ровным."""
     if slot in closed_slots():
         say("слот уже отработан:", slot)
         return 0
+    days = misfit.due(slot)
+    if days and misfit_issue(slot, at, days):
+        return 0
     log = new_log(slot, mode)
     say("слот", slot, "проверок в автотесте:", verify.selftest())
     try:
         raw, facts = gather(slot, log)
-        recent = rows(PUBLISHED)
+        recent = [r for r in rows(PUBLISHED) if r["rubric"] != "не вышло"]
         pair, why = choose(facts, recent, slot, log)
     except model.BudgetError as e:
         finish(log, "skipped", str(e))
@@ -192,13 +241,8 @@ def issue(slot, at=None, mode="issue"):
         return 0
 
     # Последний взгляд на сам канал: не вышло ли что-то меньше получаса назад.
-    gap = SETTINGS["min_gap_minutes"] * 60
-    issued = {r["message_id"] for r in recent}
-    times = [dt.datetime.fromisoformat(r["at"]) for r in recent]
-    for p in publish.safe_page() or []:
-        if p["at"] and p["text"].startswith("Там") and p["id"] not in issued:
-            times.append(p["at"])
-    if times and (utcnow() - max(times)).total_seconds() < gap - 60:
+    everything = rows(PUBLISHED)
+    if quiet_since(everything) < SETTINGS["min_gap_minutes"] * 60 - 60:
         finish(log, "skipped", "с прошлого выпуска не прошло тридцати минут")
         return 0
 
@@ -210,7 +254,7 @@ def issue(slot, at=None, mode="issue"):
         finish(log, "failed", str(e))
         return 0
     append(PUBLISHED, {
-        "n": len(recent) + 1, "slot": slot, "at": iso(utcnow()), "message_id": mid, "link": publish.link(mid),
+        "n": len(everything) + 1, "slot": slot, "at": iso(utcnow()), "message_id": mid, "link": publish.link(mid),
         "rubric": t["rubric"], "there": pair["there"], "here": pair["here"],
         "there_tpl": pair["there_tpl"], "here_tpl": pair["here_tpl"],
         "there_id": t["id"], "there_place": t["place"], "there_metric": t["metric"],
@@ -228,7 +272,7 @@ def issue(slot, at=None, mode="issue"):
 def dry(n):
     """Несколько выпусков подряд без публикации: смотрим, как звучит."""
     stamp = f"{msk():%Y-%m-%dT%H%M}"
-    out, recent = [], rows(PUBLISHED)
+    out, recent = [], [r for r in rows(PUBLISHED) if r["rubric"] != "не вышло"]
     log = new_log(f"dry-{stamp}", "dry")
     say("автотест:", verify.selftest())
     raw, facts = gather(f"dry-{stamp}", log, "data/dry")
