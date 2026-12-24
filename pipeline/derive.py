@@ -496,7 +496,7 @@ def quakes(d):
             "USGS", e["url"], at, "наблюдение",
             [w.strip(",.") for w in phrase.replace("-", " ").split() if w[:1].isupper()]
             + [w.strip(",.") for w in phrase.split() if w[:1].isupper()],
-            {"mag": e["mag"], "depth_km": e["depth_km"], "place": e["place"]},
+            {"mag": e["mag"], "depth_km": e["depth_km"], "place": e["place"], "lat": e["lat"], "lon": e["lon"]},
         )
         if n >= 4:
             break
