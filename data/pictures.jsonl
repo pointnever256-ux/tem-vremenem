@@ -8,3 +8,4 @@
 {"at": "2026-12-25T09:12:48+00:00", "message_id": 11, "slot": "2026-12-25T10:00", "there_id": "vostok_sun", "here_id": "here_month_sun", "bytes": 336855, "how": "добавлен к посту"}
 {"at": "2026-12-25T09:12:53+00:00", "message_id": 12, "slot": "2026-12-25T11:00", "there_id": "pluto_light", "here_id": "here_to_sunset", "bytes": 355965, "how": "добавлен к посту"}
 {"at": "2026-12-25T09:12:58+00:00", "message_id": 13, "slot": "2026-12-25T12:00", "there_id": "moon_closest", "here_id": "here_snow_depth", "bytes": 387411, "how": "добавлен к посту"}
+{"at": "2026-12-25T10:00:02+00:00", "message_id": 14, "slot": "2026-12-25T13:00", "there_id": "voyager1_arrival", "here_id": "here_sunrise_now", "bytes": 382678, "how": "вышел с постом"}

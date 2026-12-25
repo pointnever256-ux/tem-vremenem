@@ -1,15 +1,15 @@
 {
- "updated": "2026-12-25T09:00:04+00:00",
- "updated_msk": "25.12.2026 12:00",
+ "updated": "2026-12-25T10:00:03+00:00",
+ "updated_msk": "25.12.2026 13:00",
  "issues": {
-  "published": 10,
+  "published": 11,
   "deleted_by_human": 0,
-  "in_channel": 10,
+  "in_channel": 11,
   "skipped": 0,
   "failed": 0,
-  "from_github_actions": 10,
+  "from_github_actions": 11,
   "first": "2026-12-25T00:00:06+00:00",
-  "last": "2026-12-25T09:00:03+00:00"
+  "last": "2026-12-25T10:00:02+00:00"
  },
  "funnel": {
   "facts": 535,
@@ -20,7 +20,7 @@
   "refused_by_editor": 11,
   "passed_but_not_chosen": 5,
   "deleted_by_human": 0,
-  "published": 10
+  "published": 11
  },
  "refusals": {
   "script": {
@@ -35,7 +35,8 @@
   "небо": 3,
   "далеко": 3,
   "свет": 3,
-  "земля": 1
+  "земля": 1,
+  "не вышло": 1
  },
  "occasions": {
   "предел": 2,
@@ -204,13 +205,13 @@
   "tokens_in": 132622,
   "tokens_out": 37499,
   "usd": 0.6402,
-  "usd_per_issue": 0.064,
+  "usd_per_issue": 0.0582,
   "usd_dry_runs": 0.2402
  },
  "audience": {
-  "at": "2026-12-25T09:00:03+00:00",
+  "at": "2026-12-25T10:00:02+00:00",
   "members": 2,
-  "views_total": 18,
+  "views_total": 20,
   "views_by_post": {
    "4": 2,
    "5": 2,
@@ -220,7 +221,8 @@
    "9": 2,
    "10": 2,
    "11": 2,
-   "12": 2
+   "12": 2,
+   "13": 2
   },
   "views_per_post": 2.0
  }
