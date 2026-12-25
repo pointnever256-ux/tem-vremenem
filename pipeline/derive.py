@@ -525,8 +525,20 @@ def window(d):
             if now < a_dawn - dt.timedelta(minutes=5):
                 put("here_dawn", "восход", "светать начнёт в {dawn_at}.", {"dawn_at": ru.clock(a_dawn)},
                     ["ожидание"], kind="расчёт")
-        elif rise <= now < fall:
-            if now - rise < dt.timedelta(hours=3):
+        if rise - dt.timedelta(minutes=5) <= now < rise + dt.timedelta(minutes=10):
+            # Слот в час рассвета. Факты собраны за минуты до восхода, пост выйдет в минуту восхода:
+            # сказано так, чтобы это было правдой и тогда, и тогда.
+            hidden = (c["cloud_cover"] or 0) >= 99
+            put("here_sunrise_now", "рассвет сейчас",
+                "сейчас восход, {sunrise_at}." + (" солнца не видно, облачность {cloud}." if hidden else ""),
+                {"sunrise_at": ru.clock(rise), **({"cloud": f"{ru.num(c['cloud_cover'])}{ru.NB}%"} if hidden else {})},
+                ["возвращение", "ожидание"], kind="расчёт", basis=basis)
+        if rise - dt.timedelta(minutes=5) <= now < rise + dt.timedelta(hours=2):
+            y_fall = dt.datetime.fromisoformat(daily["sunset"][i - 1]).replace(tzinfo=TZ)
+            put("here_night_was", "длина ночи", "ночь длилась {night_length}.",
+                {"night_length": ru.duration((rise - y_fall).total_seconds(), "acc")}, ["медленность"], kind="расчёт")
+        if rise <= now < fall:
+            if dt.timedelta(minutes=10) <= now - rise < dt.timedelta(hours=3):
                 put("here_sunrise_was", "восход", "солнце взошло в {sunrise_at}.", {"sunrise_at": ru.clock(rise)},
                     ["возвращение"], kind="расчёт", basis=basis)
             put("here_to_sunset", "закат", "до заката {to_sunset}.",

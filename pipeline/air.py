@@ -217,6 +217,10 @@ def issue(slot, at=None, mode="issue"):
     say("слот", slot, "проверок в автотесте:", verify.selftest())
     try:
         raw, facts = gather(slot, log)
+        if at and at > utcnow():
+            # Что перестанет быть правдой к минуте выхода, писателю не предлагаем.
+            later = {f["id"] for f in derive(raw, at)[0]}
+            facts = [f for f in facts if f["id"] in later]
         recent = [r for r in rows(PUBLISHED) if r["rubric"] != "не вышло"]
         pair, why = choose(facts, recent, slot, log)
     except model.BudgetError as e:
