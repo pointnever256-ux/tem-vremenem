@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-25T00:00:07+00:00",
- "updated_msk": "25.12.2026 03:00",
+ "updated": "2026-12-25T00:04:11+00:00",
+ "updated_msk": "25.12.2026 03:04",
  "issues": {
   "published": 1,
   "deleted_by_human": 0,
@@ -187,10 +187,12 @@
   "usd_dry_runs": 0.2402
  },
  "audience": {
-  "at": "2026-12-25T00:00:06+00:00",
+  "at": "2026-12-25T00:04:10+00:00",
   "members": 2,
-  "views_total": 0,
-  "views_by_post": {},
-  "views_per_post": null
+  "views_total": 1,
+  "views_by_post": {
+   "4": 1
+  },
+  "views_per_post": 1.0
  }
 }
