@@ -1,0 +1,1452 @@
+{
+ "slot": "2026-12-25T03:00",
+ "at": "2026-12-24T23:56:00+00:00",
+ "sources": {
+  "open_meteo_here": "ok",
+  "open_meteo_sea_nemo": "ok",
+  "open_meteo_sea_drake": "ok",
+  "open_meteo_sea_bouvet": "ok",
+  "open_meteo_sea_tristan": "ok",
+  "open_meteo_vostok": "ok",
+  "open_meteo_tromso": "ok",
+  "open_meteo_longyearbyen": "ok",
+  "open_meteo_chelyuskin": "ok",
+  "open_meteo_oymyakon": "ok",
+  "open_meteo_atacama": "ok",
+  "open_meteo_dry_atacama": "ok",
+  "horizons_voyager1": "ok",
+  "horizons_voyager2": "ok",
+  "horizons_pioneer10": "ok",
+  "horizons_newhorizons": "ok",
+  "horizons_halley": "ok",
+  "horizons_moon": "ok",
+  "horizons_sun": "ok",
+  "horizons_jupiter": "ok",
+  "horizons_saturn": "ok",
+  "horizons_uranus": "ok",
+  "horizons_neptune": "ok",
+  "horizons_pluto": "ok",
+  "swpc_kp": "ok",
+  "swpc_solar_wind": "ok",
+  "usgs_quakes": "ok",
+  "cneos_flybys": "ok"
+ },
+ "dropped": {
+  "cold:chelyuskin": "мыс челюскин, таймыр: -14.2 °C, обычная зима",
+  "cold:longyearbyen": "лонгйир, шпицберген: -18.7 °C, обычная зима"
+ },
+ "facts": [
+  {
+   "id": "voyager1_distance",
+   "side": "there",
+   "rubric": "далеко",
+   "place": "voyager1",
+   "metric": "расстояние",
+   "occasions": [
+    "расстояние",
+    "ожидание"
+   ],
+   "line": "до {voyager1} {voyager1_km}. сигнал идёт туда {voyager1_light}.",
+   "values": {
+    "voyager1": "«Вояджера-1»",
+    "voyager1_km": "25,96 млрд км",
+    "voyager1_light": "24 часа 3 минуты"
+   },
+   "source": "JPL Horizons",
+   "link": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27-31%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272026-12-23%2023:56%27&STOP_TIME=%272026-12-24%2023:56%27&STEP_SIZE=%274%20h%27&QUANTITIES=%2720,21%27&RANGE_UNITS=%27KM%27",
+   "at": "2026-12-24T23:56:00+00:00",
+   "kind": "расчёт",
+   "names": [
+    "Вояджер"
+   ],
+   "basis": {
+    "km": 25956730307.72117,
+    "light_s": 86582.3325942
+   }
+  },
+  {
+   "id": "voyager1_arrival",
+   "side": "there",
+   "rubric": "далеко",
+   "place": "voyager1",
+   "metric": "ход сигнала",
+   "occasions": [
+    "ожидание",
+    "медленность"
+   ],
+   "line": "сигнал к {voyager1_to}, если отправить его сейчас, придёт {voyager1_arrival}.",
+   "values": {
+    "voyager1_to": "«Вояджеру-1»",
+    "voyager1_arrival": "26 декабря в 02:59"
+   },
+   "source": "JPL Horizons",
+   "link": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27-31%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272026-12-23%2023:56%27&STOP_TIME=%272026-12-24%2023:56%27&STEP_SIZE=%274%20h%27&QUANTITIES=%2720,21%27&RANGE_UNITS=%27KM%27",
+   "at": "2026-12-24T23:56:00+00:00",
+   "kind": "расчёт",
+   "names": [
+    "Вояджер"
+   ],
+   "basis": {
+    "light_s": 86582.3325942
+   }
+  },
+  {
+   "id": "voyager2_distance",
+   "side": "there",
+   "rubric": "далеко",
+   "place": "voyager2",
+   "metric": "расстояние",
+   "occasions": [
+    "расстояние",
+    "ожидание"
+   ],
+   "line": "до {voyager2} {voyager2_km}. сигнал идёт туда {voyager2_light}.",
+   "values": {
+    "voyager2": "«Вояджера-2»",
+    "voyager2_km": "21,77 млрд км",
+    "voyager2_light": "20 часов 10 минут"
+   },
+   "source": "JPL Horizons",
+   "link": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27-32%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272026-12-23%2023:56%27&STOP_TIME=%272026-12-24%2023:56%27&STEP_SIZE=%274%20h%27&QUANTITIES=%2720,21%27&RANGE_UNITS=%27KM%27",
+   "at": "2026-12-24T23:56:00+00:00",
+   "kind": "расчёт",
+   "names": [
+    "Вояджер"
+   ],
+   "basis": {
+    "km": 21773997951.250557,
+    "light_s": 72630.2392548
+   }
+  },
+  {
+   "id": "voyager2_arrival",
+   "side": "there",
+   "rubric": "далеко",
+   "place": "voyager2",
+   "metric": "ход сигнала",
+   "occasions": [
+    "ожидание",
+    "медленность"
+   ],
+   "line": "сигнал к {voyager2_to}, если отправить его сейчас, придёт {voyager2_arrival}.",
+   "values": {
+    "voyager2_to": "«Вояджеру-2»",
+    "voyager2_arrival": "в 23:06"
+   },
+   "source": "JPL Horizons",
+   "link": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27-32%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272026-12-23%2023:56%27&STOP_TIME=%272026-12-24%2023:56%27&STEP_SIZE=%274%20h%27&QUANTITIES=%2720,21%27&RANGE_UNITS=%27KM%27",
+   "at": "2026-12-24T23:56:00+00:00",
+   "kind": "расчёт",
+   "names": [
+    "Вояджер"
+   ],
+   "basis": {
+    "light_s": 72630.2392548
+   }
+  },
+  {
+   "id": "newhorizons_distance",
+   "side": "there",
+   "rubric": "далеко",
+   "place": "newhorizons",
+   "metric": "расстояние",
+   "occasions": [
+    "расстояние",
+    "ожидание"
+   ],
+   "line": "до {newhorizons} {newhorizons_km}. сигнал идёт туда {newhorizons_light}.",
+   "values": {
+    "newhorizons": "«Новых горизонтов»",
+    "newhorizons_km": "10,07 млрд км",
+    "newhorizons_light": "9 часов 20 минут"
+   },
+   "source": "JPL Horizons",
+   "link": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27-98%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272026-12-23%2023:56%27&STOP_TIME=%272026-12-24%2023:56%27&STEP_SIZE=%274%20h%27&QUANTITIES=%2720,21%27&RANGE_UNITS=%27KM%27",
+   "at": "2026-12-24T23:56:00+00:00",
+   "kind": "расчёт",
+   "names": [
+    "Новы",
+    "Горизонт"
+   ],
+   "basis": {
+    "km": 10070994218.759453,
+    "light_s": 33593.2207434
+   }
+  },
+  {
+   "id": "newhorizons_arrival",
+   "side": "there",
+   "rubric": "далеко",
+   "place": "newhorizons",
+   "metric": "ход сигнала",
+   "occasions": [
+    "ожидание",
+    "медленность"
+   ],
+   "line": "сигнал к {newhorizons_to}, если отправить его сейчас, придёт {newhorizons_arrival}.",
+   "values": {
+    "newhorizons_to": "«Новым горизонтам»",
+    "newhorizons_arrival": "в 12:15"
+   },
+   "source": "JPL Horizons",
+   "link": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27-98%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272026-12-23%2023:56%27&STOP_TIME=%272026-12-24%2023:56%27&STEP_SIZE=%274%20h%27&QUANTITIES=%2720,21%27&RANGE_UNITS=%27KM%27",
+   "at": "2026-12-24T23:56:00+00:00",
+   "kind": "расчёт",
+   "names": [
+    "Новы",
+    "Горизонт"
+   ],
+   "basis": {
+    "light_s": 33593.2207434
+   }
+  },
+  {
+   "id": "pioneer10_silence",
+   "side": "there",
+   "rubric": "далеко",
+   "place": "pioneer10",
+   "metric": "молчание",
+   "occasions": [
+    "отсутствие",
+    "расстояние"
+   ],
+   "line": "до {pioneer10} {pioneer10_km}. последний сигнал от него пришёл {pioneer10_last}.",
+   "values": {
+    "pioneer10": "«Пионера-10»",
+    "pioneer10_km": "21,17 млрд км",
+    "pioneer10_last": "23 января 2003 года"
+   },
+   "source": "JPL Horizons, NASA",
+   "link": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27-23%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272026-12-23%2023:56%27&STOP_TIME=%272026-12-24%2023:56%27&STEP_SIZE=%274%20h%27&QUANTITIES=%2720,21%27&RANGE_UNITS=%27KM%27",
+   "at": "2026-12-24T23:56:00+00:00",
+   "kind": "расчёт",
+   "names": [
+    "Пионер"
+   ],
+   "basis": {
+    "km": 21174834932.02973,
+    "last_signal": "https://science.nasa.gov/mission/pioneer-10/"
+   }
+  },
+  {
+   "id": "halley_return",
+   "side": "there",
+   "rubric": "далеко",
+   "place": "halley",
+   "metric": "возвращение",
+   "occasions": [
+    "возвращение",
+    "ожидание",
+    "расстояние"
+   ],
+   "line": "комета галлея в {halley_km} от земли. она летит обратно и будет у солнца {halley_back}.",
+   "values": {
+    "halley_km": "5,12 млрд км",
+    "halley_back": "28 июля 2061 года"
+   },
+   "source": "JPL Horizons",
+   "link": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27DES%3D1P%3BCAP%3BNOFRAG%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272026-12-23%2023:56%27&STOP_TIME=%272026-12-24%2023:56%27&STEP_SIZE=%274%20h%27&QUANTITIES=%2720,21%27&RANGE_UNITS=%27KM%27",
+   "at": "2026-12-24T23:56:00+00:00",
+   "kind": "расчёт",
+   "names": [
+    "Галле"
+   ],
+   "basis": {
+    "km": 5116722117.896668
+   }
+  },
+  {
+   "id": "pluto_light",
+   "side": "there",
+   "rubric": "далеко",
+   "place": "pluto",
+   "metric": "ход света",
+   "occasions": [
+    "ожидание",
+    "расстояние"
+   ],
+   "line": "свет от плутона идёт сюда {pluto_light}. тот, что вышел сейчас, придёт {pluto_arrival}.",
+   "values": {
+    "pluto_light": "5 часов 4 минуты",
+    "pluto_arrival": "в 07:59"
+   },
+   "source": "JPL Horizons",
+   "link": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27999%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272026-12-23%2023:56%27&STOP_TIME=%272026-12-24%2023:56%27&STEP_SIZE=%274%20h%27&QUANTITIES=%2720,21%27&RANGE_UNITS=%27KM%27",
+   "at": "2026-12-24T23:56:00+00:00",
+   "kind": "расчёт",
+   "names": [
+    "Плуто",
+    "Плутон"
+   ],
+   "basis": {
+    "light_s": 18216.9588408
+   }
+  },
+  {
+   "id": "neptune_light",
+   "side": "there",
+   "rubric": "далеко",
+   "place": "neptune",
+   "metric": "ход света",
+   "occasions": [
+    "ожидание",
+    "расстояние"
+   ],
+   "line": "свет от нептуна идёт сюда {neptune_light}. тот, что вышел сейчас, придёт {neptune_arrival}.",
+   "values": {
+    "neptune_light": "4 часа 9 минут",
+    "neptune_arrival": "в 07:04"
+   },
+   "source": "JPL Horizons",
+   "link": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27899%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272026-12-23%2023:56%27&STOP_TIME=%272026-12-24%2023:56%27&STEP_SIZE=%274%20h%27&QUANTITIES=%2720,21%27&RANGE_UNITS=%27KM%27",
+   "at": "2026-12-24T23:56:00+00:00",
+   "kind": "расчёт",
+   "names": [
+    "Непту",
+    "Нептун"
+   ],
+   "basis": {
+    "light_s": 14913.3677106
+   }
+  },
+  {
+   "id": "uranus_light",
+   "side": "there",
+   "rubric": "далеко",
+   "place": "uranus",
+   "metric": "ход света",
+   "occasions": [
+    "ожидание",
+    "расстояние"
+   ],
+   "line": "свет от урана идёт сюда {uranus_light}. тот, что вышел сейчас, придёт {uranus_arrival}.",
+   "values": {
+    "uranus_light": "2 часа 34 минуты",
+    "uranus_arrival": "в 05:30"
+   },
+   "source": "JPL Horizons",
+   "link": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27799%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272026-12-23%2023:56%27&STOP_TIME=%272026-12-24%2023:56%27&STEP_SIZE=%274%20h%27&QUANTITIES=%2720,21%27&RANGE_UNITS=%27KM%27",
+   "at": "2026-12-24T23:56:00+00:00",
+   "kind": "расчёт",
+   "names": [
+    "Ура",
+    "Уран"
+   ],
+   "basis": {
+    "light_s": 9268.2049872
+   }
+  },
+  {
+   "id": "saturn_light",
+   "side": "there",
+   "rubric": "далеко",
+   "place": "saturn",
+   "metric": "ход света",
+   "occasions": [
+    "ожидание",
+    "расстояние"
+   ],
+   "line": "свет от сатурна идёт сюда {saturn_light}. тот, что вышел сейчас, придёт {saturn_arrival}.",
+   "values": {
+    "saturn_light": "1 час 17 минут",
+    "saturn_arrival": "в 04:13"
+   },
+   "source": "JPL Horizons",
+   "link": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27699%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272026-12-23%2023:56%27&STOP_TIME=%272026-12-24%2023:56%27&STEP_SIZE=%274%20h%27&QUANTITIES=%2720,21%27&RANGE_UNITS=%27KM%27",
+   "at": "2026-12-24T23:56:00+00:00",
+   "kind": "расчёт",
+   "names": [
+    "Сатур",
+    "Сатурн"
+   ],
+   "basis": {
+    "light_s": 4627.5105396
+   }
+  },
+  {
+   "id": "jupiter_light",
+   "side": "there",
+   "rubric": "далеко",
+   "place": "jupiter",
+   "metric": "ход света",
+   "occasions": [
+    "ожидание",
+    "расстояние"
+   ],
+   "line": "свет от юпитера идёт сюда {jupiter_light}. тот, что вышел сейчас, придёт {jupiter_arrival}.",
+   "values": {
+    "jupiter_light": "39 минут",
+    "jupiter_arrival": "в 03:35"
+   },
+   "source": "JPL Horizons",
+   "link": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27599%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272026-12-23%2023:56%27&STOP_TIME=%272026-12-24%2023:56%27&STEP_SIZE=%274%20h%27&QUANTITIES=%2720,21%27&RANGE_UNITS=%27KM%27",
+   "at": "2026-12-24T23:56:00+00:00",
+   "kind": "расчёт",
+   "names": [
+    "Юпитер",
+    "Юпитер"
+   ],
+   "basis": {
+    "light_s": 2340.8025258000002
+   }
+  },
+  {
+   "id": "moon_closest",
+   "side": "there",
+   "rubric": "небо",
+   "place": "moon",
+   "metric": "предел луны",
+   "occasions": [
+    "предел",
+    "ожидание",
+    "возвращение"
+   ],
+   "line": "вчера луна была в {moon_min} от земли. ближе она подойдёт {moon_closer}. так близко она не была с {moon_before}.",
+   "values": {
+    "moon_min": "356 650 км",
+    "moon_closer": "26 ноября 2034 года",
+    "moon_before": "января 2023 года"
+   },
+   "source": "JPL Horizons, расчёт ephem",
+   "link": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27301%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272026-12-24%2008:00%27&STOP_TIME=%272026-12-24%2009:00%27&STEP_SIZE=%2710%20m%27&QUANTITIES=%2720%27&RANGE_UNITS=%27KM%27",
+   "at": "2026-12-24T08:33:56+00:00",
+   "kind": "расчёт",
+   "names": [],
+   "basis": {
+    "km": 356650.13481128693,
+    "at": "2026-12-24T08:33:56.691741+00:00",
+    "closer_after_km": 356445.36354733235,
+    "closer_before_km": 356568.9438236567
+   }
+  },
+  {
+   "id": "moon_step",
+   "side": "there",
+   "rubric": "небо",
+   "place": "moon",
+   "metric": "шаг луны",
+   "occasions": [
+    "расстояние",
+    "медленность"
+   ],
+   "line": "луна в {moon_km} от земли. за сутки она стала дальше на {moon_step}.",
+   "values": {
+    "moon_km": "357 059 км",
+    "moon_step": "277 км"
+   },
+   "source": "JPL Horizons",
+   "link": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27301%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272026-12-23%2023:56%27&STOP_TIME=%272026-12-24%2023:56%27&STEP_SIZE=%274%20h%27&QUANTITIES=%2720,21%27&RANGE_UNITS=%27KM%27",
+   "at": "2026-12-24T23:56:00+00:00",
+   "kind": "расчёт",
+   "names": [],
+   "basis": {
+    "km": 357058.51638448425,
+    "km_yesterday": 356781.2207914886,
+    "ephem_km": 357066.7828567749
+   }
+  },
+  {
+   "id": "sun_near",
+   "side": "there",
+   "rubric": "небо",
+   "place": "sun",
+   "metric": "расстояние до солнца",
+   "occasions": [
+    "предел",
+    "возвращение"
+   ],
+   "line": "до солнца {sun_km}. ближе всего за год земля подойдёт к нему {perihelion}.",
+   "values": {
+    "sun_km": "147,1 млн км",
+    "perihelion": "3 января"
+   },
+   "source": "JPL Horizons",
+   "link": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%2710%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272026-12-23%2023:56%27&STOP_TIME=%272026-12-24%2023:56%27&STEP_SIZE=%274%20h%27&QUANTITIES=%2720,21%27&RANGE_UNITS=%27KM%27",
+   "at": "2026-12-24T23:56:00+00:00",
+   "kind": "расчёт",
+   "names": [],
+   "basis": {
+    "km": 147135952.3039996
+   }
+  },
+  {
+   "id": "solar_wind",
+   "side": "there",
+   "rubric": "небо",
+   "place": "space",
+   "metric": "солнечный ветер",
+   "occasions": [
+    "событие без свидетелей",
+    "предел"
+   ],
+   "line": "мимо земли идёт солнечный ветер, {solar_wind}.",
+   "values": {
+    "solar_wind": "656 км/с"
+   },
+   "source": "NOAA SWPC",
+   "link": "https://services.swpc.noaa.gov/products/summary/solar-wind-speed.json",
+   "at": "2026-12-24T23:51:00+00:00",
+   "kind": "наблюдение",
+   "names": [],
+   "basis": {
+    "km_s": 656.0
+   }
+  },
+  {
+   "id": "magnetic_storm",
+   "side": "there",
+   "rubric": "небо",
+   "place": "space",
+   "metric": "магнитная буря",
+   "occasions": [
+    "событие без свидетелей",
+    "предел"
+   ],
+   "line": "вчера с {storm_from} до {storm_to} над землёй шла магнитная буря. индекс {storm_kp} из {storm_max}.",
+   "values": {
+    "storm_from": "21:00",
+    "storm_to": "00:00",
+    "storm_kp": "5,7",
+    "storm_max": "9"
+   },
+   "source": "NOAA SWPC",
+   "link": "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json",
+   "at": "2026-12-24T18:00:00+00:00",
+   "kind": "наблюдение",
+   "names": [],
+   "basis": {
+    "kp": 5.67
+   }
+  },
+  {
+   "id": "flyby_6",
+   "side": "there",
+   "rubric": "небо",
+   "place": "asteroid:2026 YO",
+   "metric": "пролёт",
+   "occasions": [
+    "событие без свидетелей",
+    "расстояние"
+   ],
+   "line": "астероид {rock6} прошёл мимо земли {rock6_at}. до него было {rock6_km}.",
+   "values": {
+    "rock6": "2026 YO",
+    "rock6_at": "вчера в 11:13",
+    "rock6_km": "7,4 млн км"
+   },
+   "source": "JPL CNEOS",
+   "link": "https://ssd-api.jpl.nasa.gov/cad.api?date-min=2026-12-23&date-max=2026-12-26&dist-max=0.05&sort=date",
+   "at": "2026-12-24T08:13:51+00:00",
+   "kind": "расчёт",
+   "names": [],
+   "basis": {
+    "km": 7400427.54551927,
+    "h": "22.018",
+    "sigma": "00:03"
+   }
+  },
+  {
+   "id": "nemo_wave",
+   "side": "there",
+   "rubric": "вода",
+   "place": "nemo",
+   "metric": "высота волны",
+   "occasions": [
+    "событие без свидетелей",
+    "отсутствие",
+    "расстояние"
+   ],
+   "line": "точка немо, тихий океан. волна {nemo_wave}. до ближайшей суши {nemo_land}.",
+   "values": {
+    "nemo_wave": "2,7 м",
+    "nemo_land": "2688 км"
+   },
+   "source": "Open-Meteo Marine",
+   "link": "https://marine-api.open-meteo.com/v1/marine?latitude=-48.88&longitude=-123.39&current=wave_height,wave_period,sea_surface_temperature,ocean_current_velocity",
+   "at": "2026-12-24T23:45:00+00:00",
+   "kind": "модель",
+   "names": [
+    "Немо",
+    "Тих"
+   ],
+   "basis": {
+    "m": 2.7,
+    "land": "https://oceanservice.noaa.gov/facts/nemo.html"
+   }
+  },
+  {
+   "id": "nemo_period",
+   "side": "there",
+   "rubric": "вода",
+   "place": "nemo",
+   "metric": "период волны",
+   "occasions": [
+    "медленность",
+    "ожидание"
+   ],
+   "line": "точка немо, тихий океан. между двумя волнами {nemo_period}.",
+   "values": {
+    "nemo_period": "8 секунд"
+   },
+   "source": "Open-Meteo Marine",
+   "link": "https://marine-api.open-meteo.com/v1/marine?latitude=-48.88&longitude=-123.39&current=wave_height,wave_period,sea_surface_temperature,ocean_current_velocity",
+   "at": "2026-12-24T23:45:00+00:00",
+   "kind": "модель",
+   "names": [
+    "Немо",
+    "Тих"
+   ],
+   "basis": {
+    "s": 7.9
+   }
+  },
+  {
+   "id": "drake_wave",
+   "side": "there",
+   "rubric": "вода",
+   "place": "drake",
+   "metric": "высота волны",
+   "occasions": [
+    "событие без свидетелей",
+    "отсутствие"
+   ],
+   "line": "пролив дрейка. волна {drake_wave}.",
+   "values": {
+    "drake_wave": "2,1 м"
+   },
+   "source": "Open-Meteo Marine",
+   "link": "https://marine-api.open-meteo.com/v1/marine?latitude=-58.5&longitude=-62.0&current=wave_height,wave_period,sea_surface_temperature,ocean_current_velocity",
+   "at": "2026-12-24T23:45:00+00:00",
+   "kind": "модель",
+   "names": [
+    "Дрейк"
+   ],
+   "basis": {
+    "m": 2.06,
+    "land": null
+   }
+  },
+  {
+   "id": "drake_current",
+   "side": "there",
+   "rubric": "вода",
+   "place": "drake",
+   "metric": "течение",
+   "occasions": [
+    "медленность"
+   ],
+   "line": "пролив дрейка. вода идёт со скоростью {drake_current}.",
+   "values": {
+    "drake_current": "1,3 км/ч"
+   },
+   "source": "Open-Meteo Marine",
+   "link": "https://marine-api.open-meteo.com/v1/marine?latitude=-58.5&longitude=-62.0&current=wave_height,wave_period,sea_surface_temperature,ocean_current_velocity",
+   "at": "2026-12-24T23:45:00+00:00",
+   "kind": "модель",
+   "names": [
+    "Дрейк"
+   ],
+   "basis": {
+    "km_h": 1.3
+   }
+  },
+  {
+   "id": "bouvet_wave",
+   "side": "there",
+   "rubric": "вода",
+   "place": "bouvet",
+   "metric": "высота волны",
+   "occasions": [
+    "событие без свидетелей",
+    "отсутствие"
+   ],
+   "line": "море у острова буве, южная атлантика. волна {bouvet_wave}.",
+   "values": {
+    "bouvet_wave": "2,9 м"
+   },
+   "source": "Open-Meteo Marine",
+   "link": "https://marine-api.open-meteo.com/v1/marine?latitude=-54.42&longitude=3.0&current=wave_height,wave_period,sea_surface_temperature,ocean_current_velocity",
+   "at": "2026-12-24T23:45:00+00:00",
+   "kind": "модель",
+   "names": [
+    "Буве",
+    "Атлантик",
+    "Южн"
+   ],
+   "basis": {
+    "m": 2.92,
+    "land": null
+   }
+  },
+  {
+   "id": "bouvet_period",
+   "side": "there",
+   "rubric": "вода",
+   "place": "bouvet",
+   "metric": "период волны",
+   "occasions": [
+    "медленность",
+    "ожидание"
+   ],
+   "line": "море у острова буве, южная атлантика. между двумя волнами {bouvet_period}.",
+   "values": {
+    "bouvet_period": "8 секунд"
+   },
+   "source": "Open-Meteo Marine",
+   "link": "https://marine-api.open-meteo.com/v1/marine?latitude=-54.42&longitude=3.0&current=wave_height,wave_period,sea_surface_temperature,ocean_current_velocity",
+   "at": "2026-12-24T23:45:00+00:00",
+   "kind": "модель",
+   "names": [
+    "Буве",
+    "Атлантик",
+    "Южн"
+   ],
+   "basis": {
+    "s": 7.95
+   }
+  },
+  {
+   "id": "tristan_wave",
+   "side": "there",
+   "rubric": "вода",
+   "place": "tristan",
+   "metric": "высота волны",
+   "occasions": [
+    "событие без свидетелей",
+    "отсутствие"
+   ],
+   "line": "океан у тристан-да-куньи, южная атлантика. волна {tristan_wave}.",
+   "values": {
+    "tristan_wave": "1,5 м"
+   },
+   "source": "Open-Meteo Marine",
+   "link": "https://marine-api.open-meteo.com/v1/marine?latitude=-37.11&longitude=-12.7&current=wave_height,wave_period,sea_surface_temperature,ocean_current_velocity",
+   "at": "2026-12-24T23:45:00+00:00",
+   "kind": "модель",
+   "names": [
+    "Тристан",
+    "Кунь",
+    "Атлантик",
+    "Южн"
+   ],
+   "basis": {
+    "m": 1.52,
+    "land": null
+   }
+  },
+  {
+   "id": "tristan_current",
+   "side": "there",
+   "rubric": "вода",
+   "place": "tristan",
+   "metric": "течение",
+   "occasions": [
+    "медленность"
+   ],
+   "line": "океан у тристан-да-куньи, южная атлантика. вода идёт со скоростью {tristan_current}.",
+   "values": {
+    "tristan_current": "1,3 км/ч"
+   },
+   "source": "Open-Meteo Marine",
+   "link": "https://marine-api.open-meteo.com/v1/marine?latitude=-37.11&longitude=-12.7&current=wave_height,wave_period,sea_surface_temperature,ocean_current_velocity",
+   "at": "2026-12-24T23:45:00+00:00",
+   "kind": "модель",
+   "names": [
+    "Тристан",
+    "Кунь",
+    "Атлантик",
+    "Южн"
+   ],
+   "basis": {
+    "km_h": 1.3
+   }
+  },
+  {
+   "id": "tromso_sun",
+   "side": "there",
+   "rubric": "свет",
+   "place": "tromso",
+   "metric": "полярная ночь",
+   "occasions": [
+    "отсутствие",
+    "ожидание",
+    "возвращение"
+   ],
+   "line": "тромсё, норвегия. солнца нет {tromso_days}. взойдёт {tromso_until}.",
+   "values": {
+    "tromso_days": "28 дней",
+    "tromso_until": "15 января"
+   },
+   "source": "Open-Meteo, расчёт ephem",
+   "link": "https://api.open-meteo.com/v1/forecast?latitude=69.65&longitude=18.96&current=temperature_2m,wind_speed_10m&daily=sunrise,sunset,daylight_duration&timezone=auto&forecast_days=2&wind_speed_unit=ms",
+   "at": "2026-12-24T23:56:00+00:00",
+   "kind": "расчёт",
+   "names": [
+    "Тромсё",
+    "Тромсе",
+    "Норвеги"
+   ],
+   "basis": {
+    "since": "2026-11-27T10:41:20.920287+00:00",
+    "until": "2027-01-15T10:35:17.559533+00:00",
+    "daylight_s": 0.0
+   }
+  },
+  {
+   "id": "tromso_today",
+   "side": "there",
+   "rubric": "свет",
+   "place": "tromso",
+   "metric": "полярная ночь",
+   "occasions": [
+    "отсутствие",
+    "ожидание"
+   ],
+   "line": "тромсё, норвегия. солнце сегодня не поднимется над горизонтом. следующий восход {tromso_until}.",
+   "values": {
+    "tromso_until": "15 января"
+   },
+   "source": "Open-Meteo, расчёт ephem",
+   "link": "https://api.open-meteo.com/v1/forecast?latitude=69.65&longitude=18.96&current=temperature_2m,wind_speed_10m&daily=sunrise,sunset,daylight_duration&timezone=auto&forecast_days=2&wind_speed_unit=ms",
+   "at": "2026-12-24T23:56:00+00:00",
+   "kind": "расчёт",
+   "names": [
+    "Тромсё",
+    "Тромсе",
+    "Норвеги"
+   ],
+   "basis": {
+    "until": "2027-01-15T10:35:17.559533+00:00",
+    "daylight_s": 0.0
+   }
+  },
+  {
+   "id": "longyearbyen_sun",
+   "side": "there",
+   "rubric": "свет",
+   "place": "longyearbyen",
+   "metric": "полярная ночь",
+   "occasions": [
+    "отсутствие",
+    "ожидание",
+    "возвращение"
+   ],
+   "line": "лонгйир, шпицберген. солнца нет {longyearbyen_days}. взойдёт {longyearbyen_until}.",
+   "values": {
+    "longyearbyen_days": "60 дней",
+    "longyearbyen_until": "16 февраля"
+   },
+   "source": "Open-Meteo, расчёт ephem",
+   "link": "https://api.open-meteo.com/v1/forecast?latitude=78.22&longitude=15.65&current=temperature_2m,wind_speed_10m&daily=sunrise,sunset,daylight_duration&timezone=auto&forecast_days=2&wind_speed_unit=ms",
+   "at": "2026-12-24T23:56:00+00:00",
+   "kind": "расчёт",
+   "names": [
+    "Лонгйир",
+    "Шпицберген"
+   ],
+   "basis": {
+    "since": "2026-10-26T11:08:54.371698+00:00",
+    "until": "2027-02-16T10:21:06.152824+00:00",
+    "daylight_s": 0.0
+   }
+  },
+  {
+   "id": "longyearbyen_today",
+   "side": "there",
+   "rubric": "свет",
+   "place": "longyearbyen",
+   "metric": "полярная ночь",
+   "occasions": [
+    "отсутствие",
+    "ожидание"
+   ],
+   "line": "лонгйир, шпицберген. солнце сегодня не поднимется над горизонтом. следующий восход {longyearbyen_until}.",
+   "values": {
+    "longyearbyen_until": "16 февраля"
+   },
+   "source": "Open-Meteo, расчёт ephem",
+   "link": "https://api.open-meteo.com/v1/forecast?latitude=78.22&longitude=15.65&current=temperature_2m,wind_speed_10m&daily=sunrise,sunset,daylight_duration&timezone=auto&forecast_days=2&wind_speed_unit=ms",
+   "at": "2026-12-24T23:56:00+00:00",
+   "kind": "расчёт",
+   "names": [
+    "Лонгйир",
+    "Шпицберген"
+   ],
+   "basis": {
+    "until": "2027-02-16T10:21:06.152824+00:00",
+    "daylight_s": 0.0
+   }
+  },
+  {
+   "id": "chelyuskin_sun",
+   "side": "there",
+   "rubric": "свет",
+   "place": "chelyuskin",
+   "metric": "полярная ночь",
+   "occasions": [
+    "отсутствие",
+    "ожидание",
+    "возвращение"
+   ],
+   "line": "мыс челюскин, таймыр. солнца нет {chelyuskin_days}. взойдёт {chelyuskin_until}.",
+   "values": {
+    "chelyuskin_days": "59 дней",
+    "chelyuskin_until": "14 февраля"
+   },
+   "source": "Open-Meteo, расчёт ephem",
+   "link": "https://api.open-meteo.com/v1/forecast?latitude=77.72&longitude=104.25&current=temperature_2m,wind_speed_10m&daily=sunrise,sunset,daylight_duration&timezone=auto&forecast_days=2&wind_speed_unit=ms",
+   "at": "2026-12-24T23:56:00+00:00",
+   "kind": "расчёт",
+   "names": [
+    "Челюскин",
+    "Таймыр"
+   ],
+   "basis": {
+    "since": "2026-10-27T05:40:14.857094+00:00",
+    "until": "2027-02-14T05:06:10.792994+00:00",
+    "daylight_s": 0.0
+   }
+  },
+  {
+   "id": "chelyuskin_today",
+   "side": "there",
+   "rubric": "свет",
+   "place": "chelyuskin",
+   "metric": "полярная ночь",
+   "occasions": [
+    "отсутствие",
+    "ожидание"
+   ],
+   "line": "мыс челюскин, таймыр. солнце сегодня не поднимется над горизонтом. следующий восход {chelyuskin_until}.",
+   "values": {
+    "chelyuskin_until": "14 февраля"
+   },
+   "source": "Open-Meteo, расчёт ephem",
+   "link": "https://api.open-meteo.com/v1/forecast?latitude=77.72&longitude=104.25&current=temperature_2m,wind_speed_10m&daily=sunrise,sunset,daylight_duration&timezone=auto&forecast_days=2&wind_speed_unit=ms",
+   "at": "2026-12-24T23:56:00+00:00",
+   "kind": "расчёт",
+   "names": [
+    "Челюскин",
+    "Таймыр"
+   ],
+   "basis": {
+    "until": "2027-02-14T05:06:10.792994+00:00",
+    "daylight_s": 0.0
+   }
+  },
+  {
+   "id": "vostok_sun",
+   "side": "there",
+   "rubric": "свет",
+   "place": "vostok",
+   "metric": "полярный день",
+   "occasions": [
+    "предел",
+    "медленность",
+    "ожидание"
+   ],
+   "line": "станция восток, антарктида. солнце не заходит {vostok_days}. сядет {vostok_until}.",
+   "values": {
+    "vostok_days": "66 дней",
+    "vostok_until": "21 февраля"
+   },
+   "source": "Open-Meteo, расчёт ephem",
+   "link": "https://api.open-meteo.com/v1/forecast?latitude=-78.46&longitude=106.84&current=temperature_2m,wind_speed_10m&daily=sunrise,sunset,daylight_duration&timezone=auto&forecast_days=2&wind_speed_unit=ms",
+   "at": "2026-12-24T23:56:00+00:00",
+   "kind": "расчёт",
+   "names": [
+    "Восток",
+    "Антарктид"
+   ],
+   "basis": {
+    "since": "2026-10-20T17:18:59.705811+00:00",
+    "until": "2027-02-21T16:19:19.577150+00:00",
+    "daylight_s": 86400.0
+   }
+  },
+  {
+   "id": "north_pole",
+   "side": "there",
+   "rubric": "свет",
+   "place": "north_pole",
+   "metric": "ожидание солнца",
+   "occasions": [
+    "ожидание",
+    "отсутствие",
+    "возвращение"
+   ],
+   "line": "северный полюс. до рассвета {north_pole_left}. солнце село {north_pole_since}.",
+   "values": {
+    "north_pole_left": "83 дня",
+    "north_pole_since": "25 сентября"
+   },
+   "source": "JPL Horizons, расчёт ephem",
+   "link": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%2710%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27coord%40399%27&COORD_TYPE=%27GEODETIC%27&SITE_COORD=%270,90,0%27&START_TIME=%272027-03-17%27&STOP_TIME=%272027-03-20%27&STEP_SIZE=%273%20h%27&QUANTITIES=%274%27&APPARENT=%27REFRACTED%27",
+   "at": "2026-12-24T23:56:00+00:00",
+   "kind": "расчёт",
+   "names": [
+    "Север",
+    "Полюс"
+   ],
+   "basis": {
+    "since": "2026-09-25T03:17:05.438407+00:00",
+    "until": "2027-03-18T17:57:27.216515+00:00"
+   }
+  },
+  {
+   "id": "south_pole",
+   "side": "there",
+   "rubric": "свет",
+   "place": "south_pole",
+   "metric": "ожидание заката",
+   "occasions": [
+    "медленность",
+    "ожидание",
+    "предел"
+   ],
+   "line": "южный полюс. солнце взошло {south_pole_since} и сядет {south_pole_until}.",
+   "values": {
+    "south_pole_since": "20 сентября",
+    "south_pole_until": "23 марта"
+   },
+   "source": "JPL Horizons, расчёт ephem",
+   "link": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%2710%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27coord%40399%27&COORD_TYPE=%27GEODETIC%27&SITE_COORD=%270,-90,0%27&START_TIME=%272027-03-21%27&STOP_TIME=%272027-03-24%27&STEP_SIZE=%273%20h%27&QUANTITIES=%274%27&APPARENT=%27REFRACTED%27",
+   "at": "2026-12-24T23:56:00+00:00",
+   "kind": "расчёт",
+   "names": [
+    "Южн",
+    "Полюс"
+   ],
+   "basis": {
+    "since": "2026-09-20T20:50:06.554893+00:00",
+    "until": "2027-03-22T22:52:08.846459+00:00"
+   }
+  },
+  {
+   "id": "vostok_cold",
+   "side": "there",
+   "rubric": "земля",
+   "place": "vostok",
+   "metric": "температура там",
+   "occasions": [
+    "предел"
+   ],
+   "line": "станция восток, антарктида. лето. {vostok_temp}.",
+   "values": {
+    "vostok_temp": "−26 °C"
+   },
+   "source": "Open-Meteo",
+   "link": "https://api.open-meteo.com/v1/forecast?latitude=-78.46&longitude=106.84&current=temperature_2m,wind_speed_10m&daily=sunrise,sunset,daylight_duration&timezone=auto&forecast_days=2&wind_speed_unit=ms",
+   "at": "2026-12-24T23:45:00+00:00",
+   "kind": "модель",
+   "names": [
+    "Восток",
+    "Антарктид"
+   ],
+   "basis": {
+    "c": -25.5
+   }
+  },
+  {
+   "id": "oymyakon_cold",
+   "side": "there",
+   "rubric": "земля",
+   "place": "oymyakon",
+   "metric": "температура там",
+   "occasions": [
+    "предел"
+   ],
+   "line": "оймякон, якутия. {oymyakon_temp}.",
+   "values": {
+    "oymyakon_temp": "−53 °C"
+   },
+   "source": "Open-Meteo",
+   "link": "https://api.open-meteo.com/v1/forecast?latitude=63.46&longitude=142.79&current=temperature_2m,wind_speed_10m&daily=sunrise,sunset,daylight_duration&timezone=auto&forecast_days=2&wind_speed_unit=ms",
+   "at": "2026-12-24T23:45:00+00:00",
+   "kind": "модель",
+   "names": [
+    "Оймякон",
+    "Якути"
+   ],
+   "basis": {
+    "c": -52.6
+   }
+  },
+  {
+   "id": "atacama_dry",
+   "side": "there",
+   "rubric": "земля",
+   "place": "atacama",
+   "metric": "без дождя",
+   "occasions": [
+    "отсутствие",
+    "ожидание",
+    "предел"
+   ],
+   "line": "пустыня атакама, чили. дождя нет {atacama_dry}.",
+   "values": {
+    "atacama_dry": "54 дня"
+   },
+   "source": "Open-Meteo",
+   "link": "https://api.open-meteo.com/v1/forecast?latitude=-24.5&longitude=-69.25&daily=precipitation_sum&timezone=auto&past_days=92&forecast_days=1",
+   "at": "2026-12-24T23:56:00+00:00",
+   "kind": "модель",
+   "names": [
+    "Атакам",
+    "Чили"
+   ],
+   "basis": {
+    "days": 54,
+    "window": 92
+   }
+  },
+  {
+   "id": "quake_2",
+   "side": "there",
+   "rubric": "земля",
+   "place": "quake:Southwest Indian Ridge",
+   "metric": "землетрясение",
+   "occasions": [
+    "событие без свидетелей"
+   ],
+   "line": "землетрясение магнитудой {quake2_mag} на Юго-Западном Индийском хребте, {quake2_at}. глубина {quake2_depth}. сообщений от очевидцев нет.",
+   "values": {
+    "quake2_mag": "5,0",
+    "quake2_at": "вчера в 20:35",
+    "quake2_depth": "10 км"
+   },
+   "source": "USGS",
+   "link": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8cg",
+   "at": "2026-12-24T17:35:11+00:00",
+   "kind": "наблюдение",
+   "names": [
+    "Юго",
+    "Западном",
+    "Индийском",
+    "Юго-Западном",
+    "Индийском"
+   ],
+   "basis": {
+    "mag": 5,
+    "depth_km": 10,
+    "place": "Southwest Indian Ridge",
+    "lat": -31.2808,
+    "lon": 58.4175
+   }
+  },
+  {
+   "id": "quake_9",
+   "side": "there",
+   "rubric": "земля",
+   "place": "quake:south of the Fiji Islands",
+   "metric": "землетрясение",
+   "occasions": [
+    "событие без свидетелей",
+    "предел"
+   ],
+   "line": "землетрясение магнитудой {quake9_mag} к югу от островов Фиджи, {quake9_at}. глубина {quake9_depth}. сообщений от очевидцев нет.",
+   "values": {
+    "quake9_mag": "5,0",
+    "quake9_at": "вчера в 15:47",
+    "quake9_depth": "531 км"
+   },
+   "source": "USGS",
+   "link": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8b6",
+   "at": "2026-12-24T12:47:37+00:00",
+   "kind": "наблюдение",
+   "names": [
+    "Фиджи",
+    "Фиджи"
+   ],
+   "basis": {
+    "mag": 5,
+    "depth_km": 530.803,
+    "place": "south of the Fiji Islands",
+    "lat": -25.8638,
+    "lon": 179.2782
+   }
+  },
+  {
+   "id": "here_to_sunrise",
+   "side": "here",
+   "rubric": "",
+   "place": "here",
+   "metric": "восход",
+   "occasions": [
+    "ожидание"
+   ],
+   "line": "москва. до рассвета {to_sunrise}. солнце взойдёт в {sunrise_at}.",
+   "values": {
+    "to_sunrise": "6 часов 3 минуты",
+    "sunrise_at": "08:59"
+   },
+   "source": "Open-Meteo",
+   "link": "https://api.open-meteo.com/v1/forecast?latitude=55.7558&longitude=37.6173&current=temperature_2m,wind_speed_10m,cloud_cover,snowfall&daily=sunrise,sunset,daylight_duration&timezone=Europe/Moscow&past_days=1&forecast_days=2&wind_speed_unit=ms",
+   "at": "2026-12-24T23:45:00+00:00",
+   "kind": "расчёт",
+   "names": [],
+   "basis": {
+    "open_meteo": "2026-12-25T08:59:00+03:00",
+    "astral": "2026-12-25T08:59:28.981017+03:00"
+   }
+  },
+  {
+   "id": "here_night",
+   "side": "here",
+   "rubric": "",
+   "place": "here",
+   "metric": "длина ночи",
+   "occasions": [
+    "медленность"
+   ],
+   "line": "москва. эта ночь длится {night_length}.",
+   "values": {
+    "night_length": "17 часов"
+   },
+   "source": "Open-Meteo",
+   "link": "https://api.open-meteo.com/v1/forecast?latitude=55.7558&longitude=37.6173&current=temperature_2m,wind_speed_10m,cloud_cover,snowfall&daily=sunrise,sunset,daylight_duration&timezone=Europe/Moscow&past_days=1&forecast_days=2&wind_speed_unit=ms",
+   "at": "2026-12-24T23:45:00+00:00",
+   "kind": "расчёт",
+   "names": [],
+   "basis": {}
+  },
+  {
+   "id": "here_dawn",
+   "side": "here",
+   "rubric": "",
+   "place": "here",
+   "metric": "восход",
+   "occasions": [
+    "ожидание"
+   ],
+   "line": "москва. светать начнёт в {dawn_at}.",
+   "values": {
+    "dawn_at": "08:11"
+   },
+   "source": "Open-Meteo",
+   "link": "https://api.open-meteo.com/v1/forecast?latitude=55.7558&longitude=37.6173&current=temperature_2m,wind_speed_10m,cloud_cover,snowfall&daily=sunrise,sunset,daylight_duration&timezone=Europe/Moscow&past_days=1&forecast_days=2&wind_speed_unit=ms",
+   "at": "2026-12-24T23:45:00+00:00",
+   "kind": "расчёт",
+   "names": [],
+   "basis": {}
+  },
+  {
+   "id": "here_day_gain",
+   "side": "here",
+   "rubric": "",
+   "place": "here",
+   "metric": "прирост дня",
+   "occasions": [
+    "медленность",
+    "возвращение"
+   ],
+   "line": "москва. день длиннее вчерашнего на {day_gain}.",
+   "values": {
+    "day_gain": "23 секунды"
+   },
+   "source": "Open-Meteo",
+   "link": "https://api.open-meteo.com/v1/forecast?latitude=55.7558&longitude=37.6173&current=temperature_2m,wind_speed_10m,cloud_cover,snowfall&daily=sunrise,sunset,daylight_duration&timezone=Europe/Moscow&past_days=1&forecast_days=2&wind_speed_unit=ms",
+   "at": "2026-12-24T23:45:00+00:00",
+   "kind": "расчёт",
+   "names": [],
+   "basis": {
+    "open_meteo_s": 22.850000000002183,
+    "astral_s": 24.903732000002492
+   }
+  },
+  {
+   "id": "here_noon",
+   "side": "here",
+   "rubric": "",
+   "place": "here",
+   "metric": "высота солнца",
+   "occasions": [
+    "предел"
+   ],
+   "line": "москва. в полдень солнце поднимется над горизонтом на {noon_alt}.",
+   "values": {
+    "noon_alt": "11 градусов"
+   },
+   "source": "Open-Meteo",
+   "link": "https://api.open-meteo.com/v1/forecast?latitude=55.7558&longitude=37.6173&current=temperature_2m,wind_speed_10m,cloud_cover,snowfall&daily=sunrise,sunset,daylight_duration&timezone=Europe/Moscow&past_days=1&forecast_days=2&wind_speed_unit=ms",
+   "at": "2026-12-24T23:45:00+00:00",
+   "kind": "расчёт",
+   "names": [],
+   "basis": {
+    "deg": 10.853051062839786
+   }
+  },
+  {
+   "id": "here_temp",
+   "side": "here",
+   "rubric": "",
+   "place": "here",
+   "metric": "температура",
+   "occasions": [],
+   "line": "москва. {temp}.",
+   "values": {
+    "temp": "−1 °C"
+   },
+   "source": "Open-Meteo",
+   "link": "https://api.open-meteo.com/v1/forecast?latitude=55.7558&longitude=37.6173&current=temperature_2m,wind_speed_10m,cloud_cover,snowfall&daily=sunrise,sunset,daylight_duration&timezone=Europe/Moscow&past_days=1&forecast_days=2&wind_speed_unit=ms",
+   "at": "2026-12-24T23:45:00+00:00",
+   "kind": "модель",
+   "names": [],
+   "basis": {
+    "c": -0.9
+   }
+  },
+  {
+   "id": "here_wind",
+   "side": "here",
+   "rubric": "",
+   "place": "here",
+   "metric": "ветер",
+   "occasions": [],
+   "line": "москва. ветер {wind}.",
+   "values": {
+    "wind": "2 м/с"
+   },
+   "source": "Open-Meteo",
+   "link": "https://api.open-meteo.com/v1/forecast?latitude=55.7558&longitude=37.6173&current=temperature_2m,wind_speed_10m,cloud_cover,snowfall&daily=sunrise,sunset,daylight_duration&timezone=Europe/Moscow&past_days=1&forecast_days=2&wind_speed_unit=ms",
+   "at": "2026-12-24T23:45:00+00:00",
+   "kind": "модель",
+   "names": [],
+   "basis": {
+    "m_s": 1.91
+   }
+  },
+  {
+   "id": "here_overcast",
+   "side": "here",
+   "rubric": "",
+   "place": "here",
+   "metric": "облака",
+   "occasions": [
+    "отсутствие"
+   ],
+   "line": "москва. сплошные облака, без просвета {overcast}.",
+   "values": {
+    "overcast": "45 часов"
+   },
+   "source": "Open-Meteo",
+   "link": "https://api.open-meteo.com/v1/forecast?latitude=55.7558&longitude=37.6173&current=temperature_2m,wind_speed_10m,cloud_cover,snowfall,precipitation,weather_code&hourly=temperature_2m,snowfall,snow_depth,cloud_cover,visibility&daily=sunrise,sunset,daylight_duration,sunshine_duration&timezone=Europe/Moscow&past_days=31&forecast_days=2&wind_speed_unit=ms",
+   "at": "2026-12-24T23:45:00+00:00",
+   "kind": "модель",
+   "names": [],
+   "basis": {
+    "hours": 45
+   }
+  },
+  {
+   "id": "here_moon_hidden",
+   "side": "here",
+   "rubric": "",
+   "place": "here",
+   "metric": "облака",
+   "occasions": [
+    "отсутствие"
+   ],
+   "line": "москва. луна над горизонтом, облачность {cloud}. её не видно.",
+   "values": {
+    "cloud": "100 %"
+   },
+   "source": "Open-Meteo",
+   "link": "https://api.open-meteo.com/v1/forecast?latitude=55.7558&longitude=37.6173&current=temperature_2m,wind_speed_10m,cloud_cover,snowfall&daily=sunrise,sunset,daylight_duration&timezone=Europe/Moscow&past_days=1&forecast_days=2&wind_speed_unit=ms",
+   "at": "2026-12-24T23:45:00+00:00",
+   "kind": "модель",
+   "names": [],
+   "basis": {}
+  },
+  {
+   "id": "here_snow_depth",
+   "side": "here",
+   "rubric": "",
+   "place": "here",
+   "metric": "снег на земле",
+   "occasions": [],
+   "line": "москва. снега на земле {snow_depth}.",
+   "values": {
+    "snow_depth": "6 см"
+   },
+   "source": "Open-Meteo",
+   "link": "https://api.open-meteo.com/v1/forecast?latitude=55.7558&longitude=37.6173&current=temperature_2m,wind_speed_10m,cloud_cover,snowfall,precipitation,weather_code&hourly=temperature_2m,snowfall,snow_depth,cloud_cover,visibility&daily=sunrise,sunset,daylight_duration,sunshine_duration&timezone=Europe/Moscow&past_days=31&forecast_days=2&wind_speed_unit=ms",
+   "at": "2026-12-24T23:45:00+00:00",
+   "kind": "модель",
+   "names": [],
+   "basis": {
+    "m": 0.06
+   }
+  },
+  {
+   "id": "here_zero",
+   "side": "here",
+   "rubric": "",
+   "place": "here",
+   "metric": "ноль",
+   "occasions": [
+    "предел"
+   ],
+   "line": "москва. температура опустилась ниже нуля {zero_at}.",
+   "values": {
+    "zero_at": "вчера в 18:00"
+   },
+   "source": "Open-Meteo",
+   "link": "https://api.open-meteo.com/v1/forecast?latitude=55.7558&longitude=37.6173&current=temperature_2m,wind_speed_10m,cloud_cover,snowfall,precipitation,weather_code&hourly=temperature_2m,snowfall,snow_depth,cloud_cover,visibility&daily=sunrise,sunset,daylight_duration,sunshine_duration&timezone=Europe/Moscow&past_days=31&forecast_days=2&wind_speed_unit=ms",
+   "at": "2026-12-24T23:45:00+00:00",
+   "kind": "модель",
+   "names": [],
+   "basis": {
+    "before": -0.0,
+    "after": -0.1
+   }
+  },
+  {
+   "id": "here_sunless",
+   "side": "here",
+   "rubric": "",
+   "place": "here",
+   "metric": "дни без солнца",
+   "occasions": [
+    "отсутствие",
+    "ожидание"
+   ],
+   "line": "москва. солнца не видно {sunless}.",
+   "values": {
+    "sunless": "8 дней"
+   },
+   "source": "Open-Meteo",
+   "link": "https://api.open-meteo.com/v1/forecast?latitude=55.7558&longitude=37.6173&current=temperature_2m,wind_speed_10m,cloud_cover,snowfall,precipitation,weather_code&hourly=temperature_2m,snowfall,snow_depth,cloud_cover,visibility&daily=sunrise,sunset,daylight_duration,sunshine_duration&timezone=Europe/Moscow&past_days=31&forecast_days=2&wind_speed_unit=ms",
+   "at": "2026-12-24T23:45:00+00:00",
+   "kind": "модель",
+   "names": [],
+   "basis": {
+    "days": 8
+   }
+  },
+  {
+   "id": "here_month_sun",
+   "side": "here",
+   "rubric": "",
+   "place": "here",
+   "metric": "солнце за месяц",
+   "occasions": [
+    "отсутствие",
+    "предел"
+   ],
+   "line": "москва. с начала декабря солнце светило {month_sun}.",
+   "values": {
+    "month_sun": "3 часа"
+   },
+   "source": "Open-Meteo",
+   "link": "https://api.open-meteo.com/v1/forecast?latitude=55.7558&longitude=37.6173&current=temperature_2m,wind_speed_10m,cloud_cover,snowfall,precipitation,weather_code&hourly=temperature_2m,snowfall,snow_depth,cloud_cover,visibility&daily=sunrise,sunset,daylight_duration,sunshine_duration&timezone=Europe/Moscow&past_days=31&forecast_days=2&wind_speed_unit=ms",
+   "at": "2026-12-24T23:45:00+00:00",
+   "kind": "модель",
+   "names": [],
+   "basis": {
+    "s": 10379.93,
+    "days": 24
+   }
+  }
+ ]
+}
