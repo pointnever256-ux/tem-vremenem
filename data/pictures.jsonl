@@ -1,0 +1,10 @@
+{"at": "2026-12-25T09:12:15+00:00", "message_id": 4, "slot": "2026-12-25T03:00", "there_id": "moon_closest", "here_id": "here_moon_hidden", "bytes": 439519, "how": "добавлен к посту"}
+{"at": "2026-12-25T09:12:20+00:00", "message_id": 5, "slot": "2026-12-25T04:00", "there_id": "pioneer10_silence", "here_id": "here_sunless", "bytes": 365933, "how": "добавлен к посту"}
+{"at": "2026-12-25T09:12:25+00:00", "message_id": 6, "slot": "2026-12-25T05:00", "there_id": "north_pole", "here_id": "here_to_sunrise", "bytes": 512648, "how": "добавлен к посту"}
+{"at": "2026-12-25T09:12:29+00:00", "message_id": 7, "slot": "2026-12-25T06:00", "there_id": "halley_return", "here_id": "here_day_gain", "bytes": 312279, "how": "добавлен к посту"}
+{"at": "2026-12-25T09:12:34+00:00", "message_id": 8, "slot": "2026-12-25T07:00", "there_id": "longyearbyen_sun", "here_id": "here_noon", "bytes": 392529, "how": "добавлен к посту"}
+{"at": "2026-12-25T09:12:39+00:00", "message_id": 9, "slot": "2026-12-25T08:00", "there_id": "atacama_dry", "here_id": "here_snow", "bytes": 375562, "how": "добавлен к посту"}
+{"at": "2026-12-25T09:12:44+00:00", "message_id": 10, "slot": "2026-12-25T09:00", "there_id": "magnetic_storm", "here_id": "here_overcast", "bytes": 363511, "how": "добавлен к посту"}
+{"at": "2026-12-25T09:12:48+00:00", "message_id": 11, "slot": "2026-12-25T10:00", "there_id": "vostok_sun", "here_id": "here_month_sun", "bytes": 336855, "how": "добавлен к посту"}
+{"at": "2026-12-25T09:12:53+00:00", "message_id": 12, "slot": "2026-12-25T11:00", "there_id": "pluto_light", "here_id": "here_to_sunset", "bytes": 355965, "how": "добавлен к посту"}
+{"at": "2026-12-25T09:12:58+00:00", "message_id": 13, "slot": "2026-12-25T12:00", "there_id": "moon_closest", "here_id": "here_snow_depth", "bytes": 387411, "how": "добавлен к посту"}
