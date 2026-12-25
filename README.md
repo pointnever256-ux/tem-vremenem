@@ -81,6 +81,7 @@ tests/                    проверка всего пути без сети
 pip install -r requirements.txt
 python3 tests/test_facts.py                  # факты на подставных данных
 python3 tests/test_air.py /tmp/проверка      # весь путь без сети
+python3 tests/test_schedule.py               # штатный режим, запуск вовремя и с опозданием
 ```
 
 Для эфира нужны два секрета в GitHub Secrets: `TELEGRAM_BOT_TOKEN` и `ANTHROPIC_API_KEY`. Адрес канала — `config/channel.txt`, город строки «здесь» — `config/here.yaml`. Режим запуска: `auto`, `dry 4` (четыре выпуска без публикации), `setup`, `stats`, `preflight`.
