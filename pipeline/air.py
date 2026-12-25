@@ -380,6 +380,16 @@ def fix():
             repo.save("исправление вышедшего выпуска")
     except Exception as e:  # noqa: BLE001
         say("исправление не внесено:", type(e).__name__, str(e)[:160])
+    avatar = SETTINGS["telegram"].get("avatar")
+    state = base.load_yaml("data", "channel.json") if os.path.exists(base.path("data/channel.json")) else {}
+    if avatar and state.get("avatar") != avatar:
+        try:
+            publish.set_photo(base.path(avatar))
+            state["avatar"] = avatar
+            base.write_json("data/channel.json", state)
+            repo.save("канал: аватар")
+        except (publish.TelegramError, OSError) as e:
+            say("аватар не поставлен:", e)
 
 
 def loop():

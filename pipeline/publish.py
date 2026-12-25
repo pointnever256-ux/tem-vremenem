@@ -46,6 +46,28 @@ def api(method, **params):
         raise err from None
 
 
+def set_photo(path):
+    """Аватар канала. Вызывается, только если он назван в config/settings.yaml."""
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    if not token:
+        raise TelegramError("нет токена")
+    with open(path, "rb") as f:
+        photo = f.read()
+    edge = "temvremenem" + str(int(time.time()))
+    body = (f'--{edge}\r\nContent-Disposition: form-data; name="chat_id"\r\n\r\n{CHANNEL}\r\n'
+            f'--{edge}\r\nContent-Disposition: form-data; name="photo"; filename="avatar.png"\r\n'
+            "Content-Type: image/png\r\n\r\n").encode() + photo + f"\r\n--{edge}--\r\n".encode()
+    req = urllib.request.Request(f"https://api.telegram.org/bot{token}/setChatPhoto", data=body,
+                                 headers={"content-type": f"multipart/form-data; boundary={edge}"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return bool(json.loads(r.read()).get("ok"))
+    except urllib.error.HTTPError as e:
+        raise TelegramError(f"setChatPhoto: HTTP {e.code}") from None
+    except Exception as e:  # noqa: BLE001
+        raise TelegramError(f"setChatPhoto: {type(e).__name__}") from None
+
+
 def page():
     """Открытая страница канала: что реально видит читатель. Номер, время, просмотры."""
     req = urllib.request.Request(f"https://t.me/s/{NAME}", headers={"User-Agent": "Mozilla/5.0"})

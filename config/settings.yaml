@@ -41,3 +41,4 @@ model:
 
 telegram:
   silent: true                # без звука: канал читают ночью
+  avatar: null                # поставить аватар: "docs/avatar.png". Решает автор
