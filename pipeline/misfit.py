@@ -9,6 +9,8 @@ import html
 import json
 import os
 
+import yaml
+
 from . import base, model, publish, ru, verify
 from .base import REJECTED, RUNS, SETTINGS, UTC, msk, rows, utcnow
 from .verify import SLOT
@@ -73,6 +75,21 @@ def filled(r):
     return out
 
 
+def by_hand(slot, options):
+    """Выбор редакции из editorial/misfit.yaml. Нет записи на этот слот или пары в журнале — выбирает ИИ-редактор."""
+    try:
+        with open(base.path("editorial", "misfit.yaml"), encoding="utf-8") as f:
+            want = (yaml.safe_load(f) or {}).get(slot)
+    except (OSError, yaml.YAMLError):
+        return None
+    if not isinstance(want, dict):
+        return None
+    for n, (r, _, _) in enumerate(options, 1):
+        if r["slot"] == want.get("slot") and r["there_id"] == want.get("there_id"):
+            return {"number": n, "reason": str(want.get("reason") or r["reason"])}
+    return None
+
+
 def compose(slot, days):
     since = (utcnow() - dt.timedelta(days=days)).astimezone(UTC).isoformat()
     rej = [r for r in rows(REJECTED) if r["at"] >= since and r["code"] != "не выбрана"]
@@ -87,11 +104,12 @@ def compose(slot, days):
             options.append((r, there, here))
     if len(rej) < 3 or not options:
         return None
-    options = options[-30:]
+    hand = by_hand(slot, options)
+    options = options if hand else options[-30:]
     listing = []
     for n, (r, there, here) in enumerate(options, 1):
         listing += [f"{n}. Там. {there} Здесь. {here}", f"   {SAY.get(r['code'], r['code'])}: {r['reason']}", ""]
-    ans = model.call(
+    ans = hand or model.call(
         "editor", ROLE, "\n".join(listing),
         {
             "type": "object", "additionalProperties": False, "required": ["number", "reason"],
@@ -109,17 +127,20 @@ def compose(slot, days):
     top = collections.Counter(SAY.get(x["code"], x["code"]) for x in fair).most_common(3)
     e = lambda s: html.escape(s, quote=False)  # noqa: E731
     span = "За сутки" if days <= 1 else "За неделю"
+    t = base.parse_msk(r["slot"]) if len(r["slot"]) == 16 else utcnow()
+    when = f"в {msk(t):%H:%M}" if days <= 1 else ru.day_month(msk(t))
     causes = ", ".join(f"{name} — {ru.num(k)}" for name, k in top)
     text = (
-        f"Не вышло.\n\n<s>Там. {e(there)}</s>\n\n<s>Здесь. {e(here)}</s>\n\nПричина: {e(reason)}.\n\n"
-        f"{span} написано {ru.num(written)}{ru.NB}{ru.plural(written, 'пара', 'пары', 'пар')}, "
-        f"отклонено {ru.num(len(rej))}"
+        f"Не вышло {when}.\n\n<s>Там. {e(there)}</s>\n\n<s>Здесь. {e(here)}</s>\n\nПричина: {e(reason)}.\n\n"
+        f"{span} {ru.plural(written, 'написана', 'написано', 'написано')} {ru.num(written)}{ru.NB}{ru.plural(written, 'пара', 'пары', 'пар')}, "
+        f"{ru.plural(len(rej), 'отклонена', 'отклонено', 'отклонено')} {ru.num(len(rej))}"
         + (f", из них {ru.num(len(wrong))} по ошибке самого скрипта" if wrong else "")
         + f". {'Чаще всего' if top[0][1] > 1 else 'Причины'}: {e(causes)}.\n\n"
         f"не вышло · {msk():%d.%m, %H:%M} · <a href=\"{JOURNAL}\">журнал брака</a>"
     )
     return {"text": text, "there": there, "here": here, "reason": reason, "refused": len(rej), "written": written,
             "by_mistake": len(wrong),
+            "chosen_by": "редакция" if hand else "ИИ-редактор",
             "of": {"slot": r["slot"], "stage": r["stage"], "code": r["code"]}}
 
 

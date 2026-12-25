@@ -8,6 +8,7 @@
 а в текст вписывает подстановку.
 """
 import datetime as dt
+import math
 import re
 
 from sources import almanac, horizons
@@ -315,16 +316,21 @@ def sea(d, key):
     fresh(at, d.now, 120, p["title"])
     h = in_range(c["wave_height"], 0.1, 20, "волна")
     t = in_range(c["wave_period"], 1, 30, "период")
-    extra, vals = "", {}
+    extra, vals, path = "", {}, None
     if p.get("land_km"):
-        extra = f" до ближайшей суши {{{key}_land}}."
-        vals = {f"{key}_land": f"{ru.num(p['land_km'])}{ru.NB}км"}
+        # Волна на глубокой воде уносит энергию со скоростью g·T/4π (групповая скорость).
+        path = p["land_km"] * 1000 / (9.80665 * t / (4 * math.pi)) / 3600
+        extra = f" до ближайшей суши {{{key}_land}}, волне идти туда {{{key}_path}}."
+        vals = {f"{key}_land": f"{ru.num(p['land_km'])}{ru.NB}км",
+                f"{key}_path": ru.count(round(path / 24), "d", "acc") if path >= 48 else ru.count(round(path), "h", "acc")}
     d.add(
         f"{key}_wave", "there", "вода", key, "высота волны",
-        ["событие без свидетелей", "отсутствие"] + (["расстояние"] if vals else []) + (["предел"] if h >= 5 else []),
+        ["событие без свидетелей", "отсутствие"] + (["расстояние", "ожидание", "медленность"] if vals else [])
+        + (["предел"] if h >= 5 else []),
         f"{p['title']}. волна {{{key}_wave}}.{extra}",
         {f"{key}_wave": f"{ru.trim(h, 1)}{ru.NB}м", **vals},
-        "Open-Meteo Marine", s["link"], at, "модель", p["names"], {"m": h, "land": p.get("land_source")},
+        "Open-Meteo Marine", s["link"], at, "модель", p["names"],
+        {"m": h, "period_s": t, "path_h": path, "land": p.get("land_source")},
     )
     if key in ("nemo", "bouvet"):
         d.add(
@@ -515,7 +521,7 @@ def window(d):
     else:
         basis = {"open_meteo": rise.isoformat(), "astral": a_rise.isoformat()}
         if now < rise - dt.timedelta(minutes=5):
-            put("here_to_sunrise", "восход", "до рассвета {to_sunrise}. солнце взойдёт в {sunrise_at}.",
+            put("here_to_sunrise", "восход", "до рассвета {to_sunrise}, солнце взойдёт в {sunrise_at}.",
                 {"to_sunrise": ru.duration((rise - now).total_seconds()), "sunrise_at": ru.clock(rise)},
                 ["ожидание"], kind="расчёт", basis=basis)
             y_fall = dt.datetime.fromisoformat(daily["sunset"][i - 1]).replace(tzinfo=TZ)
@@ -530,7 +536,7 @@ def window(d):
             # сказано так, чтобы это было правдой и тогда, и тогда.
             hidden = (c["cloud_cover"] or 0) >= 99
             put("here_sunrise_now", "рассвет сейчас",
-                "сейчас восход, {sunrise_at}." + (" солнца не видно, облачность {cloud}." if hidden else ""),
+                "сейчас, в {sunrise_at}, восход" + (", солнца не видно, облачность {cloud}." if hidden else "."),
                 {"sunrise_at": ru.clock(rise), **({"cloud": f"{ru.num(c['cloud_cover'])}{ru.NB}%"} if hidden else {})},
                 ["возвращение", "ожидание"], kind="расчёт", basis=basis)
         if rise - dt.timedelta(minutes=5) <= now < rise + dt.timedelta(hours=2):
@@ -578,7 +584,7 @@ def window(d):
         put("here_overcast", "облака", "сплошные облака, без просвета {overcast}.",
             {"overcast": ru.count(run, "h", "acc")}, ["отсутствие"], link=month_link, basis={"hours": run})
         if almanac.altitude("moon", LAT, LON, d.now) > 8:
-            put("here_moon_hidden", "облака", "луна над горизонтом. её не видно, облачность {cloud}.",
+            put("here_moon_hidden", "облака", "луна над горизонтом, но её не видно, облачность {cloud}.",
                 {"cloud": f"{ru.num(cloud)}{ru.NB}%"}, ["отсутствие"])
     elif cloud <= 20:
         put("here_clear", "облака", "ясно, облачность {cloud}.", {"cloud": f"{ru.num(cloud)}{ru.NB}%"})
