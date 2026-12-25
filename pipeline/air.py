@@ -56,9 +56,14 @@ def choose(facts, recent, slot, log):
     if not there or not here:
         return None, "не осталось фактов «там» или «здесь»"
     by_id = {f["id"]: f for f in facts}
-    shown = [{"there": r["there"], "here": r["here"]} for r in recent[-6:]]
+    shown = [dict(zip(("there", "here"), correct.text_of(r))) for r in recent[-6:]]
     tail = [r.get("junction") for r in recent[-2:]]
     same = tail[0] if len(tail) == 2 and tail[0] == tail[1] else None  # два одинаковых стыка подряд
+    # Первый заход — без рубрик двух последних выпусков, чтобы эфир не качался между двумя темами.
+    # Слот рассвета — исключение, ему открыто всё.
+    lately = {r["rubric"] for r in recent[-2:]}
+    if any(f["id"] == "here_sunrise_now" for f in here):
+        lately = set()
     notes, calls, burnt = [], 0, set()
     limit = SETTINGS["model"]["max_calls_per_issue"]
 
@@ -75,6 +80,9 @@ def choose(facts, recent, slot, log):
         t_open = [f for f in there if f["id"] not in burnt]
         if not t_open:
             return None, "факты «там» закончились"
+        if turn == 0:
+            rare = [f for f in t_open if f["rubric"] not in lately]
+            t_open = rare if len({f["rubric"] for f in rare}) > 1 else t_open
         calls += 1
         try:
             pairs, left = write.write(t_open, here, shown, msk(), slot, notes, same)
