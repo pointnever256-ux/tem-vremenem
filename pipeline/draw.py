@@ -90,7 +90,7 @@ class Sheet:
 
     def window(s, x, y, w=96, h=132, lit=1., glow=1.):
         """Одно окно. Ночью это место, где уголь стёрт до бумаги. Днём — тёмный прямоугольник."""
-        r = s.rng; j = lambda: r.normal(0, 4.5)  # noqa: E731
+        r = s.rng; j = lambda: r.normal(0, 4.5); fat = 5 * max(1., w / 110)  # noqa: E731
         A, B, C, D = (x - w / 2 + j(), y - h / 2 + j()), (x + w / 2 + j(), y - h / 2 + j()), (x + w / 2 + j(), y + h / 2 + j()), (x - w / 2 + j(), y + h / 2 + j())
         q = np.zeros((H, W), np.float32); cv2.fillConvexPoly(q, np.array([A, B, C, D], np.int32), 1., cv2.LINE_AA)
         if lit:
@@ -103,11 +103,11 @@ class Sheet:
         for a, b in ((A, B), (B, C), (C, D), (D, A)):
             for _ in range(2):
                 a2, b2 = (a[0] + r.normal(0, 2.5), a[1] + r.normal(0, 2.5)), (b[0] + r.normal(0, 2.5), b[1] + r.normal(0, 2.5))
-                e = .05; s.stroke(s.path(a2[0] - (b2[0] - a2[0]) * e, a2[1] - (b2[1] - a2[1]) * e, b2[0] + (b2[0] - a2[0]) * e, b2[1] + (b2[1] - a2[1]) * e, 1.6, 16), 5, 1.0 if lit else 1.0, taper=.1)
+                e = .05; s.stroke(s.path(a2[0] - (b2[0] - a2[0]) * e, a2[1] - (b2[1] - a2[1]) * e, b2[0] + (b2[0] - a2[0]) * e, b2[1] + (b2[1] - a2[1]) * e, 1.6, 16), fat, 1.0 if lit else 1.0, taper=.1)
         mid = (A[0] + B[0]) / 2 + r.normal(0, 3), (A[1] + D[1]) / 2 - h * .14
         tone = "coal" if lit else "chalk"
-        s.stroke(s.path(mid[0], A[1], mid[0] + r.normal(0, 4), D[1], 1.6, 16), 5, .95, tone, taper=.05)
-        s.stroke(s.path(A[0], mid[1], B[0], mid[1] + r.normal(0, 4), 1.6, 16), 5, .95, tone, taper=.05)
+        s.stroke(s.path(mid[0], A[1], mid[0] + r.normal(0, 4), D[1], 1.6, 16), fat, .95, tone, taper=.05)
+        s.stroke(s.path(A[0], mid[1], B[0], mid[1] + r.normal(0, 4), 1.6, 16), fat, .95, tone, taper=.05)
 
     def thumb(s, cx, cy, a, k=.5):
         """Отпечаток пальца на поле: единственный след человека."""
