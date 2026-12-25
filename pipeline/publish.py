@@ -28,8 +28,29 @@ def api(method, **params):
         f"https://api.telegram.org/bot{token}/{method}",
         data=json.dumps(params).encode(), headers={"content-type": "application/json"},
     )
+    return ask(req, method, 40)
+
+
+def upload(method, name, data, **fields):
+    """Запрос с файлом. Токен, как и в api(), нигде не печатается."""
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    if not token:
+        raise TelegramError("нет токена")
+    edge = "temvremenem" + str(int(time.time() * 1000))
+    body = b"".join(
+        f'--{edge}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n'
+        f"{v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)}\r\n".encode() for k, v in fields.items())
+    kind = "image/png" if data[:4] == b"\x89PNG" else "image/jpeg"
+    body += (f'--{edge}\r\nContent-Disposition: form-data; name="{name}"; filename="{name}.{kind[6:]}"\r\n'
+             f"Content-Type: {kind}\r\n\r\n").encode() + data + f"\r\n--{edge}--\r\n".encode()
+    req = urllib.request.Request(f"https://api.telegram.org/bot{token}/{method}", data=body,
+                                 headers={"content-type": f"multipart/form-data; boundary={edge}"})
+    return ask(req, method, 90)
+
+
+def ask(req, method, timeout):
     try:
-        with urllib.request.urlopen(req, timeout=40) as r:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.loads(r.read())["result"]
     except urllib.error.HTTPError as e:
         try:
@@ -48,24 +69,22 @@ def api(method, **params):
 
 def set_photo(path):
     """Аватар канала. Вызывается, только если он назван в config/settings.yaml."""
-    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
-    if not token:
-        raise TelegramError("нет токена")
     with open(path, "rb") as f:
-        photo = f.read()
-    edge = "temvremenem" + str(int(time.time()))
-    body = (f'--{edge}\r\nContent-Disposition: form-data; name="chat_id"\r\n\r\n{CHANNEL}\r\n'
-            f'--{edge}\r\nContent-Disposition: form-data; name="photo"; filename="avatar.png"\r\n'
-            "Content-Type: image/png\r\n\r\n").encode() + photo + f"\r\n--{edge}--\r\n".encode()
-    req = urllib.request.Request(f"https://api.telegram.org/bot{token}/setChatPhoto", data=body,
-                                 headers={"content-type": f"multipart/form-data; boundary={edge}"})
-    try:
-        with urllib.request.urlopen(req, timeout=60) as r:
-            return bool(json.loads(r.read()).get("ok"))
-    except urllib.error.HTTPError as e:
-        raise TelegramError(f"setChatPhoto: HTTP {e.code}") from None
-    except Exception as e:  # noqa: BLE001
-        raise TelegramError(f"setChatPhoto: {type(e).__name__}") from None
+        return bool(upload("setChatPhoto", "photo", f.read(), chat_id=CHANNEL))
+
+
+def dress(message_id, picture, text):
+    """Добавляет рисунок уже вышедшему посту. Время поста остаётся прежним."""
+    for attempt in range(3):
+        try:
+            upload("editMessageMedia", "sheet", picture, chat_id=CHANNEL, message_id=str(message_id),
+                   media={"type": "photo", "media": "attach://sheet", "caption": text, "parse_mode": "HTML"})
+            time.sleep(3)
+            return
+        except TelegramError as e:
+            if attempt == 2 or getattr(e, "code", 0) in (400, 401, 403):
+                raise
+            time.sleep(getattr(e, "wait", None) or 6)
 
 
 def page():
@@ -108,24 +127,31 @@ def compose(pair, rubric, at_msk, there_link, here_link):
     )
 
 
-def send(text, marker):
-    """До трёх попыток. Если связь оборвалась, сначала смотрим, не вышел ли пост."""
+def send(text, marker, picture=None):
+    """До трёх попыток. Если связь оборвалась, сначала смотрим, не вышел ли пост.
+
+    Рисунок не принят — выходит один текст. Возвращает номер поста и то, вышел ли он с рисунком."""
+    quiet = bool(SETTINGS["telegram"]["silent"])
     last = None
     for attempt in range(3):
         try:
-            m = api(
-                "sendMessage", chat_id=CHANNEL, text=text, parse_mode="HTML",
-                link_preview_options={"is_disabled": True},
-                disable_notification=bool(SETTINGS["telegram"]["silent"]),
-            )
-            return m["message_id"]
+            if picture:
+                m = upload("sendPhoto", "photo", picture, chat_id=CHANNEL, caption=text, parse_mode="HTML",
+                           disable_notification=quiet)
+            else:
+                m = api("sendMessage", chat_id=CHANNEL, text=text, parse_mode="HTML",
+                        link_preview_options={"is_disabled": True}, disable_notification=quiet)
+            return m["message_id"], bool(picture)
         except TelegramError as e:
             last = e
             if getattr(e, "code", 0) == 0:
                 time.sleep(6)
                 for p in reversed(safe_page() or []):
                     if marker and marker in p["text"] and p["at"] and (utcnow() - p["at"]).total_seconds() < 600:
-                        return p["id"]
+                        return p["id"], bool(picture)
+            if picture and getattr(e, "code", 0) in (0, 400, 413):
+                picture = None  # дело может быть в рисунке: текст важнее
+                continue
             if getattr(e, "code", 0) in (400, 401, 403):
                 break
             time.sleep(getattr(e, "wait", None) or 10 * (attempt + 1))

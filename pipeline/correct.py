@@ -39,8 +39,12 @@ def apply():
                 pair[c["line"]] = pair[c["line"]].replace(a, b)
                 at = msk(dt.datetime.fromisoformat(row["at"]))
                 text = publish.compose(pair, row["rubric"], at, row["sources"][0]["link"], row["sources"][1]["link"])
-                publish.api("editMessageText", chat_id=base.CHANNEL, message_id=row["message_id"], text=text,
-                            parse_mode="HTML", link_preview_options={"is_disabled": True})
+                if any(p["message_id"] == row["message_id"] for p in rows("data/pictures.jsonl")):
+                    publish.api("editMessageCaption", chat_id=base.CHANNEL, message_id=row["message_id"], caption=text,
+                                parse_mode="HTML")
+                else:
+                    publish.api("editMessageText", chat_id=base.CHANNEL, message_id=row["message_id"], text=text,
+                                parse_mode="HTML", link_preview_options={"is_disabled": True})
                 append(DONE, {"at": iso(utcnow()), "message_id": row["message_id"], "slot": row["slot"],
                               "line": c["line"], "was": a, "now": b, "why": c["why"]})
                 n += 1

@@ -15,10 +15,11 @@ import re
 import subprocess
 import sys
 import time
+import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from pipeline import base, correct, edit, misfit, model, publish, repo, verify, write  # noqa: E402
+from pipeline import base, correct, edit, misfit, model, picture, publish, repo, verify, write  # noqa: E402
 from pipeline.base import PUBLISHED, REJECTED, RUNS, SETTINGS, append, iso, msk, parse_msk, rows, utcnow  # noqa: E402
 from pipeline.collect import collect  # noqa: E402
 from pipeline.derive import derive  # noqa: E402
@@ -40,10 +41,11 @@ def slot_id(t):
 def open_facts(facts, recent):
     """Уровень 3 модерации заранее: что уже было за пять выпусков, писателю не показываем."""
     last = recent[-SETTINGS["repeat_window"]:]
+    told = {r["there_id"] for r in recent[-SETTINGS["fact_window"]:]}  # сам факт молчит дольше, чем место
     places, metrics = {r["there_place"] for r in last}, {r["there_metric"] for r in last}
     here_metrics = {r["here_metric"] for r in last}
     rubric = recent[-1]["rubric"] if recent else None  # рубрика не повторяется два выпуска подряд
-    there = [f for f in facts if f["side"] == "there" and f["place"] not in places
+    there = [f for f in facts if f["side"] == "there" and f["id"] not in told and f["place"] not in places
              and f["metric"] not in metrics and f["rubric"] != rubric]
     here = [f for f in facts if f["side"] == "here" and f["metric"] not in here_metrics]
     return there, here
@@ -196,8 +198,11 @@ def misfit_issue(slot, at, days):
     if quiet_since(recent) < SETTINGS["min_gap_minutes"] * 60 - 60:
         finish(log, "skipped", "с прошлого выпуска не прошло тридцати минут")
         return True
+    drawn = {"slot": m["of"]["slot"], "there_id": m["of"]["there_id"], "here_id": m["of"]["here_id"],
+             "there": m["there"], "here": m["here"]}
+    sheet = picture.make(drawn, base.parse_msk(drawn["slot"]), struck=True) if picture.on() else None
     try:
-        mid = misfit.send(m)
+        mid, with_sheet = misfit.send(m, sheet)
     except publish.TelegramError as e:
         finish(log, "failed", str(e))
         return True
@@ -205,10 +210,12 @@ def misfit_issue(slot, at, days):
         "n": len(recent) + 1, "slot": slot, "at": iso(utcnow()), "message_id": mid, "link": publish.link(mid),
         "rubric": "не вышло", "there": m["there"], "here": m["here"], "reason": m["reason"],
         "there_id": None, "there_place": None, "there_metric": None, "here_id": None, "here_metric": None,
-        "occasion": None, "junction": None, "shows": m["of"], "refused": m["refused"], "written": m["written"],
+        "occasion": None, "junction": None, "shows": m["of"], "text": m["text"], "refused": m["refused"], "written": m["written"],
         "sources": [{"side": "журнал", "name": "журнал брака", "kind": "журнал", "link": misfit.JOURNAL}],
         "github_run": os.environ.get("GITHUB_RUN_ID"),
     })
+    if with_sheet:
+        picture.keep({**drawn, "slot": slot}, mid, sheet, "вышел с постом")
     finish(log, "published", None, message_id=mid, link=publish.link(mid))
     return True
 
@@ -223,6 +230,8 @@ def issue(slot, at=None, mode="issue"):
         return 0
     log = new_log(slot, mode)
     say("слот", slot, "проверок в автотесте:", verify.selftest())
+    if picture.on():
+        picture.make({"slot": slot, "there_id": "x", "there": "5", "here_id": "x", "here": "1"}, utcnow(), {})  # прогрев
     try:
         raw, facts = gather(slot, log)
         if at and at > utcnow():
@@ -264,8 +273,11 @@ def issue(slot, at=None, mode="issue"):
 
     at_msk = msk()
     text = publish.compose(pair, t["rubric"], at_msk, t["link"], h["link"])
+    drawn = {"slot": slot, "there_id": t["id"], "there_place": t["place"], "there": pair["there"], "here_id": h["id"],
+             "here": pair["here"]}
+    sheet = picture.make(drawn, now, t["basis"]) if picture.on() else None
     try:
-        mid = publish.send(text, pair["there"][:40])
+        mid, with_sheet = publish.send(text, pair["there"][:40], sheet)
     except publish.TelegramError as e:
         finish(log, "failed", str(e))
         return 0
@@ -281,6 +293,8 @@ def issue(slot, at=None, mode="issue"):
                     {"side": "здесь", "name": h["source"], "kind": h["kind"], "link": h["link"]}],
         "github_run": os.environ.get("GITHUB_RUN_ID"),
     })
+    if with_sheet:
+        picture.keep(drawn, mid, sheet, "вышел с постом")
     finish(log, "published", None, message_id=mid, link=publish.link(mid))
     return 0
 
@@ -394,6 +408,17 @@ def fix():
             repo.save("исправление вышедшего выпуска")
     except Exception as e:  # noqa: BLE001
         say("исправление не внесено:", type(e).__name__, str(e)[:160])
+    try:
+        if picture.dress():
+            repo.save("рисунки к вышедшим выпускам")
+    except Exception as e:  # noqa: BLE001
+        say("рисунок к посту не добавлен:", type(e).__name__, str(e)[:160])
+        repo.save("рисунки к вышедшим выпускам")
+    if os.path.exists(base.path("data/channel.json")) and base.load_yaml("data", "channel.json").get("texts") != texts():
+        try:
+            setup()
+        except Exception as e:  # noqa: BLE001
+            say("описание и закреп не обновлены:", type(e).__name__, str(e)[:160])
     avatar = SETTINGS["telegram"].get("avatar")
     state = base.load_yaml("data", "channel.json") if os.path.exists(base.path("data/channel.json")) else {}
     if avatar and state.get("avatar") != avatar:
@@ -464,6 +489,11 @@ def regular():
     return 0
 
 
+def texts():
+    """Метка текста описания и закрепа: изменился файл — изменится и канал."""
+    return zlib.crc32((base.read_text("editorial", "about.txt") + base.read_text("editorial", "pinned.html")).encode())
+
+
 def setup():
     """Описание канала и закреп «Как это устроено»."""
     about = base.read_text("editorial", "about.txt").strip()
@@ -484,12 +514,12 @@ def setup():
         except publish.TelegramError as e:
             say("закреп:", e)
     else:
-        mid = publish.send(pinned, "Как это устроено")
+        mid, _ = publish.send(pinned, "Как это устроено")
         state["pinned_id"] = mid
         base.write_json("data/channel.json", state)
         publish.api("pinChatMessage", chat_id=base.CHANNEL, message_id=mid, disable_notification=True)
         say("закреп поставлен:", publish.link(mid))
-    state["about"], state["at"] = about, iso(utcnow())
+    state["about"], state["at"], state["texts"] = about, iso(utcnow()), texts()
     base.write_json("data/channel.json", state)
     repo.save("канал: описание и закреп")
     return 0

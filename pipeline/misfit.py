@@ -3,7 +3,6 @@
 Скрипт считает отказы, ИИ-редактор выбирает из журнала одну забракованную пару,
 она выходит зачёркнутой, вместе с причиной. Записи журнала при этом не меняются.
 """
-import collections
 import datetime as dt
 import html
 import json
@@ -124,24 +123,18 @@ def compose(slot, days):
     reason = ans["reason"].strip().rstrip(".")
     if any(c.isdigit() for c in reason) or not reason or len(reason) > 80:
         reason = SAY.get(r["code"], r["code"])
-    top = collections.Counter(SAY.get(x["code"], x["code"]) for x in fair).most_common(3)
     e = lambda s: html.escape(s, quote=False)  # noqa: E731
-    span = "За сутки" if days <= 1 else "За неделю"
     t = base.parse_msk(r["slot"]) if len(r["slot"]) == 16 else utcnow()
     when = f"в {msk(t):%H:%M}" if days <= 1 else ru.day_month(msk(t))
-    causes = ", ".join(f"{name} — {ru.num(k)}" for name, k in top)
     text = (
-        f"Не вышло {when}.\n\n<s>Там. {e(there)}</s>\n\n<s>Здесь. {e(here)}</s>\n\nПричина: {e(reason)}.\n\n"
-        f"{span} {ru.plural(written, 'написана', 'написано', 'написано')} {ru.num(written)}{ru.NB}{ru.plural(written, 'пара', 'пары', 'пар')}, "
-        f"{ru.plural(len(rej), 'отклонена', 'отклонено', 'отклонено')} {ru.num(len(rej))}"
-        + (f", из них {ru.num(len(wrong))} по ошибке самого скрипта" if wrong else "")
-        + f". {'Чаще всего' if top[0][1] > 1 else 'Причины'}: {e(causes)}.\n\n"
+        f"Не вышло {when}.\n\n<s>Там. {e(there)}</s>\n\n<s>Здесь. {e(here)}</s>\n\n{e(reason[:1].upper() + reason[1:])}.\n\n"
         f"не вышло · {msk():%d.%m, %H:%M} · <a href=\"{JOURNAL}\">журнал брака</a>"
     )
     return {"text": text, "there": there, "here": here, "reason": reason, "refused": len(rej), "written": written,
             "by_mistake": len(wrong),
             "chosen_by": "редакция" if hand else "ИИ-редактор",
-            "of": {"slot": r["slot"], "stage": r["stage"], "code": r["code"]}}
+            "of": {"slot": r["slot"], "stage": r["stage"], "code": r["code"],
+                   "there_id": r["there_id"], "here_id": r["here_id"]}}
 
 
 def due(slot):
@@ -155,5 +148,5 @@ def due(slot):
     return None
 
 
-def send(m):
-    return publish.send(m["text"], m["there"][:40])
+def send(m, picture=None):
+    return publish.send(m["text"], m["there"][:40], picture)
