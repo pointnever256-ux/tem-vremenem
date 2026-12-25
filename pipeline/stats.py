@@ -140,11 +140,9 @@ def main():
     base.write_json("docs/stats.json", s)
     if "freeze" in sys.argv:
         base.write_json("docs/stats-frozen.json", s)
-    try:
-        from . import report
+    from . import report, strip
 
-        report.write(s)
-    except ImportError:
-        pass
+    report.write(s)
+    strip.write()
     print("статистика:", s["issues"], s["funnel"], flush=True)
     return 0
