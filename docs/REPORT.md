@@ -1,20 +1,20 @@
 # Отчёт «Тем временем»
 
-Собран скриптом 25.12.2026 09:20 по Москве. Канал: [@temvremenemm](https://t.me/temvremenemm).
+Собран скриптом 25.12.2026 10:00 по Москве. Канал: [@temvremenemm](https://t.me/temvremenemm).
 
 ## Коротко
 
 | Показатель | Значение |
 | --- | --- |
-| Выпусков вышло | 7 |
-| Из них опубликовал GitHub Actions | 7 |
+| Выпусков вышло | 8 |
+| Из них опубликовал GitHub Actions | 8 |
 | Слотов пропущено | 0 |
 | Сбоев публикации и запуска | 0 |
 | Удалено человеком | 0 |
 | Подписчиков | 2 |
 | Просмотров всего, по видимым постам | 11 |
 | Просмотров на выпуск | 1,6 |
-| Расход модели | 0,43 $, на выпуск 0,06 $ |
+| Расход модели | 0,50 $, на выпуск 0,06 $ |
 
 ## Схема пайплайна
 
@@ -54,14 +54,14 @@ flowchart TD
 
 | Шаг | Сколько |
 | --- | --- |
-| Фактов собрано за все запуски | 378, в среднем 54 на выпуск |
-| Пар написал ИИ-писатель | 21 |
+| Фактов собрано за все запуски | 430, в среднем 53,8 на выпуск |
+| Пар написал ИИ-писатель | 24 |
 | Забраковал скрипт | 4 |
 | Из них по ошибке правила, правило исправлено | 3 |
 | Забраковал ИИ-редактор | 7 |
-| Годные, но не выбраны | 3 |
+| Годные, но не выбраны | 5 |
 | Удалил человек | 0 |
-| Вышло | 7 |
+| Вышло | 8 |
 
 Причины отказов:
 
@@ -71,18 +71,18 @@ flowchart TD
 | лишнее предложение | скрипт | 4 |
 | похоже на недавнее | ИИ-редактор | 1 |
 
-Рубрики: небо — 2, далеко — 2, свет — 2, земля — 1. Типы стыка: эхо — 4, контраст — 2, масштаб — 1.
+Рубрики: свет — 3, небо — 2, далеко — 2, земля — 1. Типы стыка: эхо — 4, контраст — 3, масштаб — 1.
 
 ## Источники
 
 | Источник | Что берём | Запросов | Без ответа | Последняя ошибка |
 | --- | --- | --- | --- | --- |
-| [Open-Meteo Forecast](https://open-meteo.com/en/docs) | погода и свет, модель | 56 | 0 | нет |
-| [Open-Meteo Marine](https://open-meteo.com/en/docs/marine-weather-api) | волна и течение, модель | 28 | 0 | нет |
-| [JPL Horizons](https://ssd-api.jpl.nasa.gov/doc/horizons.html) | расстояния и ход света, расчёт | 90 | 0 | нет |
-| [NOAA SWPC](https://services.swpc.noaa.gov/json/) | магнитное поле и солнечный ветер, наблюдения | 14 | 0 | нет |
-| [USGS](https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php) | землетрясения, наблюдения | 7 | 0 | нет |
-| [JPL CNEOS](https://ssd-api.jpl.nasa.gov/doc/cad.html) | пролёты астероидов, расчёт | 7 | 0 | нет |
+| [Open-Meteo Forecast](https://open-meteo.com/en/docs) | погода и свет, модель | 64 | 0 | нет |
+| [Open-Meteo Marine](https://open-meteo.com/en/docs/marine-weather-api) | волна и течение, модель | 32 | 0 | нет |
+| [JPL Horizons](https://ssd-api.jpl.nasa.gov/doc/horizons.html) | расстояния и ход света, расчёт | 103 | 0 | нет |
+| [NOAA SWPC](https://services.swpc.noaa.gov/json/) | магнитное поле и солнечный ветер, наблюдения | 16 | 0 | нет |
+| [USGS](https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php) | землетрясения, наблюдения | 8 | 0 | нет |
+| [JPL CNEOS](https://ssd-api.jpl.nasa.gov/doc/cad.html) | пролёты астероидов, расчёт | 8 | 0 | нет |
 
 Локальный расчёт без сети: `astral` (восход и закат в Москве, допуск 3 минуты), `ephem` (расстояние до Луны, допуск 0,5 %; границы полярной ночи).
 
@@ -122,6 +122,11 @@ flowchart TD
 Там. Вчера с 15:00 до 00:00 над Землёй шла магнитная буря. Индекс доходил до 5,7 из 9.  
 Здесь. Сплошные облака, без просвета 52 часа.  
 Источники: [там: NOAA SWPC](https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json), [здесь: Open-Meteo](https://api.open-meteo.com/v1/forecast?latitude=55.7558&longitude=37.6173&current=temperature_2m,wind_speed_10m,cloud_cover,snowfall,precipitation,weather_code&hourly=temperature_2m,snowfall,snow_depth,cloud_cover,visibility&daily=sunrise,sunset,daylight_duration,sunshine_duration&timezone=Europe/Moscow&past_days=31&forecast_days=2&wind_speed_unit=ms)
+
+**8.** [25.12, 10:00](https://t.me/temvremenemm/11), свет, контраст  
+Там. Станция Восток, Антарктида. Солнце не заходит 66 дней. Сядет 21 февраля.  
+Здесь. С начала декабря солнце светило 3 часа.  
+Источники: [там: JPL Horizons, Open-Meteo, расчёт ephem](https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%2710%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27coord%40399%27&COORD_TYPE=%27GEODETIC%27&SITE_COORD=%27106.84,-78.46,0%27&START_TIME=%272027-02-19%27&STOP_TIME=%272027-02-23%27&QUANTITIES=%274%27&STEP_SIZE=%271%20m%20GEO%27&R_T_S_ONLY=%27YES%27), [здесь: Open-Meteo](https://api.open-meteo.com/v1/forecast?latitude=55.7558&longitude=37.6173&current=temperature_2m,wind_speed_10m,cloud_cover,snowfall,precipitation,weather_code&hourly=temperature_2m,snowfall,snow_depth,cloud_cover,visibility&daily=sunrise,sunset,daylight_duration,sunshine_duration&timezone=Europe/Moscow&past_days=31&forecast_days=2&wind_speed_unit=ms)
 
 ## Не вышло
 
@@ -163,7 +168,7 @@ flowchart TD
 
 ## Расход
 
-Вызовов модели: 14 (писатель 7, редактор 7). Токенов: 92 058 на вход, 24 837 на выход. Эфир: 0,43 $, прогоны без публикации: 0,24 $. Дневной предел 3 $, после него выпуски останавливаются.
+Вызовов модели: 16 (писатель 8, редактор 8). Токенов: 105 836 на вход, 29 139 на выход. Эфир: 0,50 $, прогоны без публикации: 0,24 $. Дневной предел 3 $, после него выпуски останавливаются.
 
 ## Почему эфир идёт одним длинным запуском
 
