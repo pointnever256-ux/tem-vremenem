@@ -42,7 +42,9 @@ def open_facts(facts, recent):
     last = recent[-SETTINGS["repeat_window"]:]
     places, metrics = {r["there_place"] for r in last}, {r["there_metric"] for r in last}
     here_metrics = {r["here_metric"] for r in last}
-    there = [f for f in facts if f["side"] == "there" and f["place"] not in places and f["metric"] not in metrics]
+    rubric = recent[-1]["rubric"] if recent else None  # рубрика не повторяется два выпуска подряд
+    there = [f for f in facts if f["side"] == "there" and f["place"] not in places
+             and f["metric"] not in metrics and f["rubric"] != rubric]
     here = [f for f in facts if f["side"] == "here" and f["metric"] not in here_metrics]
     return there, here
 
@@ -287,7 +289,7 @@ def dry(n):
         if pair:
             t, h = by_id[pair["there_id"]], by_id[pair["here_id"]]
             say(f"{k + 1}. Там. {pair['there']} Здесь. {pair['here']}")
-            recent = recent + [{**pair, "there_place": t["place"], "there_metric": t["metric"],
+            recent = recent + [{**pair, "rubric": t["rubric"], "there_place": t["place"], "there_metric": t["metric"],
                                 "here_metric": h["metric"], "message_id": None, "at": iso(utcnow())}]
         else:
             say(f"{k + 1}. пусто:", why)
