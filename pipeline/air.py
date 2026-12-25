@@ -57,6 +57,8 @@ def choose(facts, recent, slot, log):
         return None, "не осталось фактов «там» или «здесь»"
     by_id = {f["id"]: f for f in facts}
     shown = [{"there": r["there"], "here": r["here"]} for r in recent[-6:]]
+    tail = [r.get("junction") for r in recent[-2:]]
+    same = tail[0] if len(tail) == 2 and tail[0] == tail[1] else None  # два одинаковых стыка подряд
     notes, calls, burnt = [], 0, set()
     limit = SETTINGS["model"]["max_calls_per_issue"]
 
@@ -75,7 +77,7 @@ def choose(facts, recent, slot, log):
             return None, "факты «там» закончились"
         calls += 1
         try:
-            pairs, left = write.write(t_open, here, shown, msk(), slot, notes)
+            pairs, left = write.write(t_open, here, shown, msk(), slot, notes, same)
         except model.ModelError as e:
             log["errors"].append(f"писатель: {e}")
             continue

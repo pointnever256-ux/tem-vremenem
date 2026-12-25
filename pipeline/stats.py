@@ -10,6 +10,7 @@ import sys
 
 from . import base, publish
 from .base import PUBLISHED, REJECTED, RUNS, SPEND, append, iso, msk, rows, utcnow
+from .misfit import overturned
 
 AUDIENCE = "data/audience.jsonl"
 
@@ -95,6 +96,7 @@ def build():
             "facts": sum(facts), "facts_per_issue": round(sum(facts) / len(facts), 1) if facts else 0,
             "pairs_written": drafts,
             "refused_by_script": sum(1 for r in rej if r["stage"] == "скрипт"),
+            "refused_by_mistake": sum(1 for r in rej if overturned(r)),
             "refused_by_editor": sum(1 for r in rej if r["stage"] == "редактор" and r["code"] != "не выбрана"),
             "passed_but_not_chosen": sum(1 for r in rej if r["code"] == "не выбрана"),
             "deleted_by_human": len(gone),

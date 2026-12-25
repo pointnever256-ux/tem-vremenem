@@ -3,7 +3,7 @@ import collections
 
 from . import base, correct, ru
 from .base import PUBLISHED, REJECTED, RUNS, msk, rows
-from .misfit import SAY, filled
+from .misfit import SAY, filled, overturned
 
 STAGES = [
     ("1", "Сбор", "скрипт", "опрашивает источники, собирает факты-кандидаты с числом, местом, временем и ссылкой",
@@ -97,6 +97,7 @@ def write(s):
         ["Фактов собрано за все запуски", f"{ru.num(f['facts'])}, в среднем {ru.trim(f['facts_per_issue'], 1)} на выпуск"],
         ["Пар написал ИИ-писатель", f["pairs_written"]],
         ["Забраковал скрипт", f["refused_by_script"]],
+        ["Из них по ошибке правила, правило исправлено", f["refused_by_mistake"]],
         ["Забраковал ИИ-редактор", f["refused_by_editor"]],
         ["Годные, но не выбраны", f["passed_but_not_chosen"]],
         ["Удалил человек", f["deleted_by_human"]],
@@ -145,10 +146,12 @@ def write(s):
         shown.append((r, there, here))
     for r, there, here in shown[:6]:
         o += [f"**{SAY.get(r['code'], r['code'])}** ({r['stage']}, слот {r['slot'].replace('T', ' ')})  ",
-              f"~~Там. {there}~~  ", f"~~Здесь. {here}~~  ", f"Причина: {r['reason']}", ""]
+              f"~~Там. {there}~~  ", f"~~Здесь. {here}~~  ", f"Причина: {r['reason']}"
+              + (". Это ошибка самого правила, оно исправлено" if overturned(r) else ""), ""]
     if not shown:
         o += ["Пока пусто.", ""]
-    o += [f"Весь брак, {len(rej)} записей: [`data/rejected.jsonl`](../data/rejected.jsonl).", "", "## Сбои", ""]
+    o += [f"Весь брак, {len(rej)} {ru.plural(len(rej), 'запись', 'записи', 'записей')}: "
+          "[`data/rejected.jsonl`](../data/rejected.jsonl).", "", "## Сбои", ""]
     o += [f"- {x}" for x in failures()] or ["Сбоев не было."]
     o += ["", "## Ограничения", "", base.read_text("editorial", "limits.md").strip(), "", "## Расход", "",
           f"Вызовов модели: {m['calls']} (писатель {m['writer']}, редактор {m['editor']}). "

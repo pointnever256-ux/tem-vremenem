@@ -8,6 +8,7 @@
 а в текст вписывает подстановку.
 """
 import datetime as dt
+import re
 
 from sources import almanac, horizons
 
@@ -450,6 +451,13 @@ def dry(d):
     )
 
 
+def stems(phrase):
+    """Собственные имена из названия места без окончаний: «Индийском» → «Индийск». Падеж выбирает ИИ."""
+    words = [w.strip(",.") for w in phrase.replace("-", " ").split() if w[:1].isupper()]
+    ends = r"(?:ого|его|ому|ему|ыми|ими|ом|ем|ым|им|ых|их|ой|ей|ая|яя|ый|ий|ое|ее|[аеиоуыэюя])$"
+    return [re.sub(ends, "", w) if len(w) >= 5 else w for w in words]
+
+
 def quakes(d):
     q = d.raw["usgs_quakes"]
     n = 0
@@ -471,8 +479,7 @@ def quakes(d):
             {f"{k}_mag": ru.num(e["mag"], 1), f"{k}_at": ru.day_clock(at.astimezone(TZ), d.msk),
              f"{k}_depth": ru.km(e["depth_km"])},
             "USGS", e["url"], at, "наблюдение",
-            [w.strip(",.") for w in phrase.replace("-", " ").split() if w[:1].isupper()]
-            + [w.strip(",.") for w in phrase.split() if w[:1].isupper()],
+            stems(phrase),
             {"mag": e["mag"], "depth_km": e["depth_km"], "place": e["place"], "lat": e["lat"], "lon": e["lon"]},
         )
         if n >= 4:

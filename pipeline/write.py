@@ -8,7 +8,11 @@ from .base import SETTINGS, read_text
 
 OCCASIONS = ["расстояние", "отсутствие", "ожидание", "возвращение", "медленность", "предел",
              "событие без свидетелей"]
-JUNCTIONS = ["контраст", "эхо", "масштаб"]
+JUNCTIONS = {
+    "контраст": "там солнце не взошло, здесь день прибавил",
+    "эхо": "там сигнал идёт сутки, здесь до рассвета несколько часов",
+    "масштаб": "там миллиарды километров, здесь один метр в секунду",
+}
 
 
 def schema(there, here):
@@ -21,7 +25,7 @@ def schema(there, here):
             "pairs": {
                 "type": "array",
                 "description": "Три пары. Все разные: у каждой свой факт «там» и свой факт «здесь». "
-                               "Первая — та, в которой осталось больше всего.",
+                               "Первая — та, в которой осталось больше всего. Хорошо, когда и отвечают они по-разному.",
                 "items": {
                     "type": "object",
                     "additionalProperties": False,
@@ -45,8 +49,9 @@ def schema(there, here):
                         },
                         "occasion": {"type": "string", "enum": OCCASIONS,
                                      "description": "Что осталось в этом факте."},
-                        "junction": {"type": "string", "enum": JUNCTIONS,
-                                     "description": "Чем строка «здесь» отвечает строке «там»."},
+                        "junction": {"type": "string", "enum": list(JUNCTIONS),
+                                     "description": "Чем строка «здесь» отвечает строке «там». "
+                                                    + "; ".join(f"{k}: {v}" for k, v in JUNCTIONS.items()) + "."},
                     },
                 },
             },
@@ -58,7 +63,7 @@ def schema(there, here):
     }
 
 
-def brief(there, here, recent, now_msk, notes=()):
+def brief(there, here, recent, now_msk, notes=(), same=None):
     """Что пришло этой ночью. Сами числа стоят отдельно от строк."""
     out = [f"сейчас {now_msk:%H:%M}.", "", "что пришло", "", "там", ""]
     out += [f"{f['id']} — {f['line']}" for f in there]
@@ -72,6 +77,10 @@ def brief(there, here, recent, now_msk, notes=()):
     if recent:
         out += ["", "что уже стояло недавно. так больше не ставлю", ""]
         out += [f"Там. {r['there']} Здесь. {r['here']}" for r in recent]
+    if same:
+        other = " или ".join(k for k in JUNCTIONS if k != same)
+        out += ["", f"между строками несколько раз подряд было одно и то же: {same}. "
+                    f"сейчас ищу другое, {other}. если его нет — не натягиваю."]
     if notes:
         out += ["", "что я пробовал сейчас и почему это не стоит", ""]
         out += list(notes)
@@ -79,11 +88,11 @@ def brief(there, here, recent, now_msk, notes=()):
     return "\n".join(out)
 
 
-def write(there, here, recent, now_msk, slot, notes=()):
+def write(there, here, recent, now_msk, slot, notes=(), same=None):
     ans = model.call(
         "writer",
         read_text("editorial", "voice.md"),
-        brief(there, here, recent, now_msk, notes),
+        brief(there, here, recent, now_msk, notes, same),
         schema(there, here),
         SETTINGS["model"]["writer_effort"],
         slot,

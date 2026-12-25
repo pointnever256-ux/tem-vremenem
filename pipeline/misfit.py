@@ -9,7 +9,7 @@ import html
 import json
 import os
 
-from . import base, model, publish, ru
+from . import base, model, publish, ru, verify
 from .base import REJECTED, RUNS, SETTINGS, UTC, msk, rows, utcnow
 from .verify import SLOT
 
@@ -33,14 +33,36 @@ ROLE = """Ты редактор канала «Тем временем». Каж
 Причину напиши заново: до шести слов, сухо, без цифр, без кавычек и точки в конце. Так, чтобы её можно было прочесть после слова «Причина»."""
 
 
+def facts_of(slot):
+    """Факты того запуска, из которых писались пары."""
+    p = base.path("data", "candidates", slot.replace(":", "") + ".json")
+    if not os.path.exists(p):
+        return {}
+    with open(p, encoding="utf-8") as f:
+        return {x["id"]: x for x in json.load(f)["facts"]}
+
+
+def overturned(r):
+    """Отказ по негодному правилу: по нынешним правилам эта пара проходит. Запись в журнале остаётся."""
+    if r["stage"] != "скрипт" or r["code"] in ("повтор", "нет факта", "нет повода"):
+        return False
+    facts = facts_of(r["slot"])
+    t, h = facts.get(r["there_id"]), facts.get(r["here_id"])
+    if not t or not h:
+        return False
+    try:
+        verify.check_line(verify.clean(r["there"]), t, "there")
+        verify.check_line(verify.clean(r["here"]), h, "here")
+    except verify.Reject:
+        return False
+    return True
+
+
 def filled(r):
     """Забракованный текст с настоящими значениями того запуска."""
-    p = base.path("data", "candidates", r["slot"].replace(":", "") + ".json")
     values = {}
-    if os.path.exists(p):
-        with open(p, encoding="utf-8") as f:
-            for fact in json.load(f)["facts"]:
-                values.update(fact["values"])
+    for fact in facts_of(r["slot"]).values():
+        values.update(fact["values"])
     out = []
     for side in ("there", "here"):
         t = (r.get(side) or "").strip()
@@ -56,8 +78,10 @@ def compose(slot, days):
     rej = [r for r in rows(REJECTED) if r["at"] >= since and r["code"] != "не выбрана"]
     runs = [r for r in rows(RUNS) if r.get("started", "") >= since and r.get("mode") in ("issue", "once")]
     written = sum(r.get("drafts", 0) for r in runs)
+    wrong = [r for r in rej if overturned(r)]
+    fair = [r for r in rej if r not in wrong]
     options = []
-    for r in rej:
+    for r in fair:
         there, here = filled(r)
         if there and here and "{" not in there + here and len(there) <= 200 and len(here) <= 140:
             options.append((r, there, here))
@@ -82,17 +106,20 @@ def compose(slot, days):
     reason = ans["reason"].strip().rstrip(".")
     if any(c.isdigit() for c in reason) or not reason or len(reason) > 80:
         reason = SAY.get(r["code"], r["code"])
-    top = collections.Counter(SAY.get(x["code"], x["code"]) for x in rej).most_common(3)
+    top = collections.Counter(SAY.get(x["code"], x["code"]) for x in fair).most_common(3)
     e = lambda s: html.escape(s, quote=False)  # noqa: E731
     span = "За сутки" if days <= 1 else "За неделю"
     causes = ", ".join(f"{name} — {ru.num(k)}" for name, k in top)
     text = (
         f"Не вышло.\n\n<s>Там. {e(there)}</s>\n\n<s>Здесь. {e(here)}</s>\n\nПричина: {e(reason)}.\n\n"
         f"{span} написано {ru.num(written)}{ru.NB}{ru.plural(written, 'пара', 'пары', 'пар')}, "
-        f"отклонено {ru.num(len(rej))}. Чаще всего: {e(causes)}.\n\n"
+        f"отклонено {ru.num(len(rej))}"
+        + (f", из них {ru.num(len(wrong))} по ошибке самого скрипта" if wrong else "")
+        + f". {'Чаще всего' if top[0][1] > 1 else 'Причины'}: {e(causes)}.\n\n"
         f"не вышло · {msk():%d.%m, %H:%M} · <a href=\"{JOURNAL}\">журнал брака</a>"
     )
     return {"text": text, "there": there, "here": here, "reason": reason, "refused": len(rej), "written": written,
+            "by_mistake": len(wrong),
             "of": {"slot": r["slot"], "stage": r["stage"], "code": r["code"]}}
 
 

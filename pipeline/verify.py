@@ -54,6 +54,24 @@ def fill(text, values):
     return SLOT.sub(lambda m: values[m[1]], text)
 
 
+VERBISH = re.compile(r"\w+(?:л|ло|ла|ли|лся|лась|лось|лись|ет|ит|ют|ят|ат|ут|ется|ится)$")
+
+
+def is_place(sentence, fact):
+    """«К югу от островов Фиджи.» — место, а не предложение: без подстановок и глагола, с именем из факта."""
+    s = sentence.strip().rstrip(".").lower().replace("ё", "е")
+    title = fact.get("line", "").split(". ")[0].lower().replace("ё", "е")
+    if "{" in s or not s:
+        return False
+    if s in title and "{" not in title:
+        return True
+    words = re.findall(r"[а-я]+", s)
+    names = [n.lower().replace("ё", "е") for n in fact["names"]]
+    rest = [w for w in words if not any(w.startswith(n) for n in names)]
+    return len(rest) < len(words) <= 7 and not any(
+        w in ("не", "нет", "ни") or (VERBISH.match(w) and w != "хребет") for w in rest)
+
+
 def check_line(text, fact, side):
     lim = SETTINGS["limits"][side]
     label = "там" if side == "there" else "здесь"
@@ -98,8 +116,8 @@ def check_line(text, fact, side):
         full += "."
     sentences = [s for s in re.split(r"(?<=[.])\s+(?=[А-ЯЁ«])", full) if s.strip()]
     # «место. что. сколько»: название места, стоящее отдельно в начале, в счёт не идёт.
-    title = fact.get("line", "").split(". ")[0].lower()
-    if side == "there" and len(sentences) > 1 and sentences[0].rstrip(".").lower() in title and "{" not in title:
+    first = re.split(r"(?<=[.])\s+", text)[0]
+    if side == "there" and len(sentences) > 1 and is_place(first, fact):
         sentences = sentences[1:]
     if side == "there" and len(sentences) > 2:
         raise Reject("формат", "в строке «там» больше двух предложений, не считая места")
@@ -162,10 +180,16 @@ def selftest():
     place = {**fact, "line": "точка немо. волна {x}. суши нет."}
     if check_line("Точка Немо. Волна {x}. Суши нет.", place, "there") != "Точка Немо. Волна 12 м. Суши нет.":
         raise RuntimeError("автотест: место отдельной строкой отклонено")
-    try:
-        check_line("Волна {x}. Суши нет. Ветра нет.", place, "there")
-    except Reject:
-        pass
-    else:
-        raise RuntimeError("автотест: прошло три предложения")
-    return len(bad) + 3
+    inside = {"values": {"m": "5,0"}, "names": ["Фидж"], "occasions": ["предел"],
+              "line": "землетрясение магнитудой {m} к югу от островов Фиджи. сообщений от очевидцев нет."}
+    check_line("К югу от островов Фиджи. Землетрясение магнитудой {m}. Сообщений от очевидцев нет.", inside, "there")
+    for text, f in (("Волна {x}. Суши нет. Ветра нет.", place),
+                    ("Землетрясение магнитудой {m}. Фиджи рядом нет. Сообщений нет.", inside)):
+        try:
+            check_line(text, f, "there")
+        except Reject as e:
+            if e.code != "формат":
+                raise RuntimeError(f"автотест: «{text}» отклонён как «{e.code}», ждали «формат»") from None
+        else:
+            raise RuntimeError("автотест: прошло три предложения")
+    return len(bad) + 5
