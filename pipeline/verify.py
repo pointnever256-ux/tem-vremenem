@@ -97,8 +97,12 @@ def check_line(text, fact, side):
     if not re.search(r"[.]$", full):
         full += "."
     sentences = [s for s in re.split(r"(?<=[.])\s+(?=[А-ЯЁ«])", full) if s.strip()]
+    # «место. что. сколько»: название места, стоящее отдельно в начале, в счёт не идёт.
+    title = fact.get("line", "").split(". ")[0].lower()
+    if side == "there" and len(sentences) > 1 and sentences[0].rstrip(".").lower() in title and "{" not in title:
+        sentences = sentences[1:]
     if side == "there" and len(sentences) > 2:
-        raise Reject("формат", "в строке «там» больше двух предложений")
+        raise Reject("формат", "в строке «там» больше двух предложений, не считая места")
     if side == "here" and len(sentences) > 1:
         raise Reject("формат", "в строке «здесь» больше одного предложения")
     if len(full) > lim:
@@ -155,4 +159,13 @@ def selftest():
             raise RuntimeError(f"автотест: «{text}» прошёл проверку, а не должен") from None
     if check_line("В точке Немо волна {x}.", fact, "there") != "В точке Немо волна 12 м.":
         raise RuntimeError("автотест: подстановка не сработала")
-    return len(bad) + 1
+    place = {**fact, "line": "точка немо. волна {x}. суши нет."}
+    if check_line("Точка Немо. Волна {x}. Суши нет.", place, "there") != "Точка Немо. Волна 12 м. Суши нет.":
+        raise RuntimeError("автотест: место отдельной строкой отклонено")
+    try:
+        check_line("Волна {x}. Суши нет. Ветра нет.", place, "there")
+    except Reject:
+        pass
+    else:
+        raise RuntimeError("автотест: прошло три предложения")
+    return len(bad) + 3
