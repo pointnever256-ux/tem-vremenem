@@ -56,7 +56,11 @@ publish.upload = ok
 s = base.SETTINGS["telegram"]
 assert picture.dress() == 0, "выключено — значит выключено"
 s["pictures"] = s["dress_published"] = True
+log = os.path.join(tmp, "data", "pictures.jsonl")
+if os.path.exists(log):
+    os.remove(log)  # в копии: как будто рисунков ещё нет
 total = sum(1 for r in base.rows(base.PUBLISHED) if not picture.has(r["message_id"]))
+assert total
 sent.clear()
 assert picture.dress() == total and len(sent) == total and picture.dress() == 0
 for method, p, size in sent:
