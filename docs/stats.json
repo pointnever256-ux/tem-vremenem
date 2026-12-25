@@ -1,211 +1,216 @@
 {
- "updated": "2026-12-25T02:00:07+00:00",
- "updated_msk": "25.12.2026 05:00",
+ "updated": "2026-12-25T03:00:07+00:00",
+ "updated_msk": "25.12.2026 06:00",
  "issues": {
-  "published": 3,
+  "published": 4,
   "deleted_by_human": 0,
-  "in_channel": 3,
+  "in_channel": 4,
   "skipped": 0,
   "failed": 0,
-  "from_github_actions": 3,
+  "from_github_actions": 4,
   "first": "2026-12-25T00:00:06+00:00",
-  "last": "2026-12-25T02:00:06+00:00"
+  "last": "2026-12-25T03:00:06+00:00"
  },
  "funnel": {
-  "facts": 162,
-  "facts_per_issue": 54.0,
-  "pairs_written": 9,
+  "facts": 217,
+  "facts_per_issue": 54.2,
+  "pairs_written": 12,
   "refused_by_script": 3,
-  "refused_by_editor": 1,
-  "passed_but_not_chosen": 2,
+  "refused_by_mistake": 3,
+  "refused_by_editor": 2,
+  "passed_but_not_chosen": 3,
   "deleted_by_human": 0,
-  "published": 3
+  "published": 4
  },
  "refusals": {
   "script": {
    "формат": 3
   },
   "editor": {
-   "случайная пара": 1
+   "случайная пара": 1,
+   "похоже на недавнее": 1
   }
  },
  "rubrics": {
+  "далеко": 2,
   "небо": 1,
-  "далеко": 1,
   "свет": 1
  },
  "occasions": {
   "предел": 1,
   "отсутствие": 1,
-  "ожидание": 1
+  "ожидание": 1,
+  "возвращение": 1
  },
  "junctions": {
-  "эхо": 3
+  "эхо": 3,
+  "масштаб": 1
  },
  "sources": {
   "open_meteo_here": {
-   "asked": 3,
+   "asked": 4,
    "failed": 0,
    "last_error": null
   },
   "open_meteo_sea_nemo": {
-   "asked": 3,
+   "asked": 4,
    "failed": 0,
    "last_error": null
   },
   "open_meteo_sea_drake": {
-   "asked": 3,
+   "asked": 4,
    "failed": 0,
    "last_error": null
   },
   "open_meteo_sea_bouvet": {
-   "asked": 3,
+   "asked": 4,
    "failed": 0,
    "last_error": null
   },
   "open_meteo_sea_tristan": {
-   "asked": 3,
+   "asked": 4,
    "failed": 0,
    "last_error": null
   },
   "open_meteo_vostok": {
-   "asked": 3,
+   "asked": 4,
    "failed": 0,
    "last_error": null
   },
   "open_meteo_tromso": {
-   "asked": 3,
+   "asked": 4,
    "failed": 0,
    "last_error": null
   },
   "open_meteo_longyearbyen": {
-   "asked": 3,
+   "asked": 4,
    "failed": 0,
    "last_error": null
   },
   "open_meteo_chelyuskin": {
-   "asked": 3,
+   "asked": 4,
    "failed": 0,
    "last_error": null
   },
   "open_meteo_oymyakon": {
-   "asked": 3,
+   "asked": 4,
    "failed": 0,
    "last_error": null
   },
   "open_meteo_atacama": {
-   "asked": 3,
+   "asked": 4,
    "failed": 0,
    "last_error": null
   },
   "open_meteo_dry_atacama": {
-   "asked": 3,
+   "asked": 4,
    "failed": 0,
    "last_error": null
   },
   "horizons_voyager1": {
-   "asked": 3,
+   "asked": 4,
    "failed": 0,
    "last_error": null
   },
   "horizons_voyager2": {
-   "asked": 3,
+   "asked": 4,
    "failed": 0,
    "last_error": null
   },
   "horizons_pioneer10": {
-   "asked": 3,
+   "asked": 4,
    "failed": 0,
    "last_error": null
   },
   "horizons_newhorizons": {
-   "asked": 3,
+   "asked": 4,
    "failed": 0,
    "last_error": null
   },
   "horizons_halley": {
-   "asked": 3,
+   "asked": 4,
    "failed": 0,
    "last_error": null
   },
   "horizons_moon": {
-   "asked": 3,
+   "asked": 4,
    "failed": 0,
    "last_error": null
   },
   "horizons_sun": {
-   "asked": 3,
+   "asked": 4,
    "failed": 0,
    "last_error": null
   },
   "horizons_jupiter": {
-   "asked": 3,
+   "asked": 4,
    "failed": 0,
    "last_error": null
   },
   "horizons_saturn": {
-   "asked": 3,
+   "asked": 4,
    "failed": 0,
    "last_error": null
   },
   "horizons_uranus": {
-   "asked": 3,
+   "asked": 4,
    "failed": 0,
    "last_error": null
   },
   "horizons_neptune": {
-   "asked": 3,
+   "asked": 4,
    "failed": 0,
    "last_error": null
   },
   "horizons_pluto": {
-   "asked": 3,
+   "asked": 4,
    "failed": 0,
    "last_error": null
   },
   "swpc_kp": {
-   "asked": 3,
+   "asked": 4,
    "failed": 0,
    "last_error": null
   },
   "swpc_solar_wind": {
-   "asked": 3,
+   "asked": 4,
    "failed": 0,
    "last_error": null
   },
   "usgs_quakes": {
-   "asked": 3,
+   "asked": 4,
    "failed": 0,
    "last_error": null
   },
   "cneos_flybys": {
-   "asked": 3,
+   "asked": 4,
    "failed": 0,
    "last_error": null
   },
   "horizons_perigee": {
-   "asked": 2,
+   "asked": 3,
    "failed": 0,
    "last_error": null
   }
  },
  "model": {
-  "calls": 6,
-  "writer": 3,
-  "editor": 3,
-  "tokens_in": 38426,
-  "tokens_out": 10480,
-  "usd": 0.1817,
-  "usd_per_issue": 0.0606,
+  "calls": 8,
+  "writer": 4,
+  "editor": 4,
+  "tokens_in": 52094,
+  "tokens_out": 14430,
+  "usd": 0.2485,
+  "usd_per_issue": 0.0621,
   "usd_dry_runs": 0.2402
  },
  "audience": {
-  "at": "2026-12-25T02:00:06+00:00",
+  "at": "2026-12-25T03:00:06+00:00",
   "members": 2,
-  "views_total": 2,
+  "views_total": 3,
   "views_by_post": {
    "4": 1,
-   "5": 1
+   "5": 1,
+   "6": 1
   },
   "views_per_post": 1.0
  }
