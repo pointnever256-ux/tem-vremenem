@@ -254,25 +254,41 @@ def solar_wind(d):
 
 
 def magnetic(d):
+    """Буря по шкале NOAA начинается с Kp 5− (4,67). Часы — вся буря подряд, индекс — её вершина."""
     k = d.raw["swpc_kp"]
-    since = d.now - dt.timedelta(hours=30)
-    recent = []
-    for r in k["rows"]:
-        at = dt.datetime.fromisoformat(r["at"][:19]).replace(tzinfo=UTC)
-        if at >= since:
-            recent.append((r["kp"], at))
-    need(recent, "нет свежего индекса")
-    top, at = max(recent)
-    in_range(top, 0, 9, "Kp")
-    need(top >= 5, f"магнитное поле спокойно, Kp {top}")
-    a, b = at.astimezone(TZ), (at + dt.timedelta(hours=3)).astimezone(TZ)
-    day = "вчера" if a.date() < d.msk.date() else "сегодня"
+    step = dt.timedelta(hours=3)
+    line = sorted((dt.datetime.fromisoformat(r["at"][:19]).replace(tzinfo=UTC), r["kp"]) for r in k["rows"])
+    need(line, "нет индекса")
+    runs = []
+    for at, kp in line:
+        in_range(kp, 0, 9, "Kp")
+        if kp < 4.66:
+            continue
+        if runs and at - runs[-1][-1][0] == step:
+            runs[-1].append((at, kp))
+        else:
+            runs.append([(at, kp)])
+    runs = [r for r in runs if r[-1][0] >= d.now - dt.timedelta(hours=30) and max(x for _, x in r) >= 5]
+    need(runs, f"магнитное поле спокойно, последний Kp {line[-1][1]}")
+    run = runs[-1]
+    top, going = max(x for _, x in run), run[-1][0] == line[-1][0]
+    a, b = run[0][0].astimezone(TZ), (run[-1][0] + step).astimezone(TZ)
+    word = lambda t: {0: "сегодня", 1: "вчера", 2: "позавчера"}.get((d.msk.date() - t.date()).days)  # noqa: E731
+    need(word(a) and word(b), "буря слишком давно")
+    index = f"индекс {'доходил до ' if len(run) > 1 else ''}{{storm_kp}} из {{storm_max}}."
+    vals = {"storm_from": ru.clock(a), "storm_kp": ru.trim(top, 1), "storm_max": "9"}
+    if going:  # последний известный отрезок ещё буря: когда кончится, неизвестно
+        text = f"{word(a)} в {{storm_from}} над землёй началась магнитная буря. "
+    else:
+        vals["storm_to"] = ru.clock(b)
+        same = (b - dt.timedelta(minutes=1)).date() == a.date()
+        text = (f"{word(a)} с {{storm_from}} до {{storm_to}} над землёй шла магнитная буря. " if same else
+                f"над землёй прошла магнитная буря. началась {word(a)} в {{storm_from}}, "
+                f"закончилась {word(b)} в {{storm_to}}. ")
     d.add(
-        "magnetic_storm", "there", "небо", "space", "магнитная буря",
-        ["событие без свидетелей", "предел"],
-        f"{day} с {{storm_from}} до {{storm_to}} над землёй шла магнитная буря. индекс {{storm_kp}} из {{storm_max}}.",
-        {"storm_from": ru.clock(a), "storm_to": ru.clock(b), "storm_kp": ru.trim(top, 1), "storm_max": "9"},
-        "NOAA SWPC", k["link"], at, "наблюдение", [], {"kp": top},
+        "magnetic_storm", "there", "небо", "space", "магнитная буря", ["событие без свидетелей", "предел"],
+        text + index, vals, "NOAA SWPC", k["link"], run[-1][0], "наблюдение", [],
+        {"kp": top, "from": run[0][0].isoformat(), "to": (run[-1][0] + step).isoformat(), "going": going},
     )
 
 

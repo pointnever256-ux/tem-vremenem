@@ -82,8 +82,9 @@ def respond(url, now):
             "time": f"{n:%Y-%m-%dT%H}:00", "temperature_2m": -25.7 if south else -44.0, "wind_speed_10m": 5.4},
             "daily": {"time": days, "daylight_duration": [light] * 2, "sunrise": [], "sunset": []}}
     if "k-index" in url:
-        t = n.replace(minute=0, second=0, microsecond=0) - dt.timedelta(hours=8)
-        return [{"time_tag": f"{t:%Y-%m-%dT%H:%M:%S}", "Kp": 5.67}]
+        t = n.replace(hour=n.hour // 3 * 3, minute=0, second=0, microsecond=0) - dt.timedelta(hours=27)
+        return [{"time_tag": f"{t + dt.timedelta(hours=3 * i):%Y-%m-%dT%H:%M:%S}", "Kp": kp}
+                for i, kp in enumerate((3.0, 4.0, 4.67, 5.33, 5.67, 3.67, 3.33, 2.67, 4.0))]
     if "solar-wind-speed" in url:
         return [{"proton_speed": 688, "time_tag": f"{n:%Y-%m-%dT%H:%M:%S}Z"}]
     if "4.5_day" in url:
