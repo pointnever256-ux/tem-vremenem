@@ -107,11 +107,35 @@ def broken(method, **p):
 
 
 publish.api = broken
+real_sleep = publish.time.sleep
 publish.time.sleep = lambda s: None
 answers[:] = [{"pairs": [ok1, ok3, digit], "left": "x"}, verdict(2, 1)]
 air.issue("2026-12-25T07:00")
 assert base.rows(base.RUNS)[-1]["outcome"] == "failed"
 print("сбой Telegram:", base.rows(base.RUNS)[-1]["reason"])
+
+# 6а. с временем выхода: ждём минуту, числа пересчитаны, устаревшие факты не предложены
+publish.api = api
+soon = base.utcnow() + dt.timedelta(seconds=3)
+answers[:] = [{"pairs": [ok3, ok1, digit], "left": "x"}, verdict(2, 1)]
+n = len(sent)
+shown = []
+real_write = air.write.write
+air.write.write = lambda there, here, *a: (shown.append((there, here, a)), real_write(there, here, *a))[1]
+publish.time.sleep = real_sleep
+air.quiet_since, quiet = (lambda recent: 1e9), air.quiet_since
+air.issue("2026-12-25T07:30", soon)
+air.quiet_since, air.write.write = quiet, real_write
+r = base.rows(base.RUNS)[-1]
+assert r["outcome"] == "published" and len(sent) == n + 1 and base.utcnow() >= soon, r
+later = {f["id"] for f in air.derive(air.collect(soon)[0], soon)[0]}
+assert shown and {f["id"] for f in shown[0][0] + shown[0][1]} <= later, "предложен факт, который не доживёт"
+print("слот со временем выхода:", sent[-1].splitlines()[0])
+rows = base.rows(base.PUBLISHED)
+rows[-1]["at"] = "2026-12-24T00:00:00+00:00"
+os.remove(base.path(base.PUBLISHED))
+for x in rows:
+    base.append(base.PUBLISHED, x)
 
 # 7. рубрика «не вышло»: зачёркнутая пара, причина и счёт
 publish.api = api
