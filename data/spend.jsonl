@@ -10,3 +10,5 @@
 {"at": "2026-12-24T23:56:42+00:00", "day": "2026-12-25", "slot": "2026-12-25T03:00", "role": "editor", "model": "claude-sonnet-5-6", "in": 5199, "out": 1200, "usd": 0.022398, "stop": "end_turn"}
 {"at": "2026-12-25T00:56:31+00:00", "day": "2026-12-25", "slot": "2026-12-25T04:00", "role": "writer", "model": "claude-sonnet-5-6", "in": 7808, "out": 2430, "usd": 0.039916, "stop": "end_turn"}
 {"at": "2026-12-25T00:56:34+00:00", "day": "2026-12-25", "slot": "2026-12-25T04:00", "role": "editor", "model": "claude-sonnet-5-6", "in": 4895, "out": 378, "usd": 0.01357, "stop": "end_turn"}
+{"at": "2026-12-25T01:56:34+00:00", "day": "2026-12-25", "slot": "2026-12-25T05:00", "role": "writer", "model": "claude-sonnet-5-6", "in": 6983, "out": 2833, "usd": 0.042296, "stop": "end_turn"}
+{"at": "2026-12-25T01:56:38+00:00", "day": "2026-12-25", "slot": "2026-12-25T05:00", "role": "editor", "model": "claude-sonnet-5-6", "in": 5193, "out": 576, "usd": 0.016146, "stop": "end_turn"}

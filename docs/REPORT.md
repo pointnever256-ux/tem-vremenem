@@ -1,20 +1,20 @@
 # Отчёт «Тем временем»
 
-Собран скриптом 25.12.2026 04:00 по Москве. Канал: [@temvremenemm](https://t.me/temvremenemm).
+Собран скриптом 25.12.2026 05:00 по Москве. Канал: [@temvremenemm](https://t.me/temvremenemm).
 
 ## Коротко
 
 | Показатель | Значение |
 | --- | --- |
-| Выпусков вышло | 2 |
-| Из них опубликовал GitHub Actions | 2 |
+| Выпусков вышло | 3 |
+| Из них опубликовал GitHub Actions | 3 |
 | Слотов пропущено | 0 |
 | Сбоев публикации и запуска | 0 |
 | Удалено человеком | 0 |
 | Подписчиков | 2 |
-| Просмотров всего, по видимым постам | 1 |
+| Просмотров всего, по видимым постам | 2 |
 | Просмотров на выпуск | 1 |
-| Расход модели | 0,12 $, на выпуск 0,06 $ |
+| Расход модели | 0,18 $, на выпуск 0,06 $ |
 
 ## Схема пайплайна
 
@@ -54,32 +54,33 @@ flowchart TD
 
 | Шаг | Сколько |
 | --- | --- |
-| Фактов собрано за все запуски | 108, в среднем 54 на выпуск |
-| Пар написал ИИ-писатель | 6 |
-| Забраковал скрипт | 2 |
-| Забраковал ИИ-редактор | 0 |
+| Фактов собрано за все запуски | 162, в среднем 54 на выпуск |
+| Пар написал ИИ-писатель | 9 |
+| Забраковал скрипт | 3 |
+| Забраковал ИИ-редактор | 1 |
 | Годные, но не выбраны | 2 |
 | Удалил человек | 0 |
-| Вышло | 2 |
+| Вышло | 3 |
 
 Причины отказов:
 
 | Причина | Кто отказал | Раз |
 | --- | --- | --- |
-| лишнее предложение | скрипт | 2 |
+| лишнее предложение | скрипт | 3 |
+| случайная пара | ИИ-редактор | 1 |
 
-Рубрики: небо — 1, далеко — 1. Типы стыка: эхо — 2.
+Рубрики: небо — 1, далеко — 1, свет — 1. Типы стыка: эхо — 3.
 
 ## Источники
 
 | Источник | Что берём | Запросов | Без ответа | Последняя ошибка |
 | --- | --- | --- | --- | --- |
-| [Open-Meteo Forecast](https://open-meteo.com/en/docs) | погода и свет, модель | 16 | 0 | нет |
-| [Open-Meteo Marine](https://open-meteo.com/en/docs/marine-weather-api) | волна и течение, модель | 8 | 0 | нет |
-| [JPL Horizons](https://ssd-api.jpl.nasa.gov/doc/horizons.html) | расстояния и ход света, расчёт | 25 | 0 | нет |
-| [NOAA SWPC](https://services.swpc.noaa.gov/json/) | магнитное поле и солнечный ветер, наблюдения | 4 | 0 | нет |
-| [USGS](https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php) | землетрясения, наблюдения | 2 | 0 | нет |
-| [JPL CNEOS](https://ssd-api.jpl.nasa.gov/doc/cad.html) | пролёты астероидов, расчёт | 2 | 0 | нет |
+| [Open-Meteo Forecast](https://open-meteo.com/en/docs) | погода и свет, модель | 24 | 0 | нет |
+| [Open-Meteo Marine](https://open-meteo.com/en/docs/marine-weather-api) | волна и течение, модель | 12 | 0 | нет |
+| [JPL Horizons](https://ssd-api.jpl.nasa.gov/doc/horizons.html) | расстояния и ход света, расчёт | 38 | 0 | нет |
+| [NOAA SWPC](https://services.swpc.noaa.gov/json/) | магнитное поле и солнечный ветер, наблюдения | 6 | 0 | нет |
+| [USGS](https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php) | землетрясения, наблюдения | 3 | 0 | нет |
+| [JPL CNEOS](https://ssd-api.jpl.nasa.gov/doc/cad.html) | пролёты астероидов, расчёт | 3 | 0 | нет |
 
 Локальный расчёт без сети: `astral` (восход и закат в Москве, допуск 3 минуты), `ephem` (расстояние до Луны, допуск 0,5 %; границы полярной ночи).
 
@@ -95,14 +96,24 @@ flowchart TD
 Здесь. Солнца не видно 8 дней.  
 Источники: [там: JPL Horizons, NASA](https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27-23%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272026-12-24%2000:56%27&STOP_TIME=%272026-12-25%2000:56%27&STEP_SIZE=%274%20h%27&QUANTITIES=%2720,21%27&RANGE_UNITS=%27KM%27), [здесь: Open-Meteo](https://api.open-meteo.com/v1/forecast?latitude=55.7558&longitude=37.6173&current=temperature_2m,wind_speed_10m,cloud_cover,snowfall,precipitation,weather_code&hourly=temperature_2m,snowfall,snow_depth,cloud_cover,visibility&daily=sunrise,sunset,daylight_duration,sunshine_duration&timezone=Europe/Moscow&past_days=31&forecast_days=2&wind_speed_unit=ms)
 
+**3.** [25.12, 05:00](https://t.me/temvremenemm/6), свет, эхо  
+Там. Северный полюс. Солнце село 25 сентября. До рассвета 83 дня.  
+Здесь. До рассвета 3 часа 59 минут.  
+Источники: [там: JPL Horizons, расчёт ephem](https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%2710%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27coord%40399%27&COORD_TYPE=%27GEODETIC%27&SITE_COORD=%270,90,0%27&START_TIME=%272027-03-16%27&STOP_TIME=%272027-03-20%27&QUANTITIES=%274%27&STEP_SIZE=%273%20h%27&APPARENT=%27REFRACTED%27), [здесь: Open-Meteo](https://api.open-meteo.com/v1/forecast?latitude=55.7558&longitude=37.6173&current=temperature_2m,wind_speed_10m,cloud_cover,snowfall&daily=sunrise,sunset,daylight_duration&timezone=Europe/Moscow&past_days=1&forecast_days=2&wind_speed_unit=ms)
+
 ## Не вышло
 
-**лишнее предложение** (скрипт, слот 2026-12-25 04:00)  
-~~Там. Точка Немо, Тихий океан. До ближайшей суши 2688 км. Волна 2,8 м.~~  
-~~Здесь. Снега на земле 6 см.~~  
-Причина: в строке «там» больше двух предложений
+**случайная пара** (редактор, слот 2026-12-25 05:00)  
+~~Там. Точка Немо, Тихий океан. Волна 2,9 м. До ближайшей суши 2688 км.~~  
+~~Здесь. Ветер 2 м/с.~~  
+Причина: Волна в океане и ветер в Москве стоят рядом как два случайных показания приборов.
 
-Весь брак, 2 записей: [`data/rejected.jsonl`](../data/rejected.jsonl).
+**лишнее предложение** (скрипт, слот 2026-12-25 05:00)  
+~~Там. К югу от островов Фиджи. Землетрясение магнитудой 5,0, глубина 531 км. Сообщений от очевидцев нет.~~  
+~~Здесь. Снега на земле 6 см.~~  
+Причина: в строке «там» больше двух предложений, не считая места
+
+Весь брак, 4 записей: [`data/rejected.jsonl`](../data/rejected.jsonl).
 
 ## Сбои
 
@@ -123,7 +134,7 @@ flowchart TD
 
 ## Расход
 
-Вызовов модели: 4 (писатель 2, редактор 2). Токенов: 26 250 на вход, 7071 на выход. Эфир: 0,12 $, прогоны без публикации: 0,24 $. Дневной предел 3 $, после него выпуски останавливаются.
+Вызовов модели: 6 (писатель 3, редактор 3). Токенов: 38 426 на вход, 10 480 на выход. Эфир: 0,18 $, прогоны без публикации: 0,24 $. Дневной предел 3 $, после него выпуски останавливаются.
 
 ## Почему эфир идёт одним длинным запуском
 
