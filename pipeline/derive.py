@@ -9,7 +9,7 @@
 """
 import datetime as dt
 
-from sources import almanac
+from sources import almanac, horizons
 
 from . import ru
 from .base import HERE, PLACES, SEISMIC, TZ, UTC, msk
@@ -195,40 +195,30 @@ def moon_step(d):
 
 
 def moon_closest(d):
-    h, _, _ = moon_checked(d)
+    moon_checked(d)
     p = almanac.rare_perigee(d.now)
     need(p, "перигей был давно")
     after, before = p["closer_after"], p["closer_before"]
     need(after and (after[1] - p["at"]).days > 300, "обычный перигей, не редкость")
+    h = d.raw["horizons_perigee"]
+    km = h["min"]["km"]
+    need(abs(km - p["km"]) <= 50, f"перигей: Horizons {km:.0f} и ephem {p['km']:.0f} расходятся")
+    # Соперник, который ближе всего лишь на погрешность, сделал бы слово «ближе» неправдой.
+    need(after[0] < km - 15 and (not before or before[0] < km - 15), "другой перигей слишком похож")
     at = p["at"].astimezone(TZ)
     when = {0: "сегодня", 1: "вчера", 2: "позавчера"}.get((d.msk.date() - at.date()).days)
     need(when, "перигей был давно")
-    link = almanac_link("moon", p["at"])
     line = f"{when} луна была в {{moon_min}} от земли. ближе она подойдёт {{moon_closer}}."
-    values = {"moon_min": ru.km(p["km"]), "moon_closer": ru.day_month(after[1].astimezone(TZ), d.msk)}
+    values = {"moon_min": ru.km(km), "moon_closer": ru.day_month(after[1].astimezone(TZ), d.msk)}
     if before:
         line += " так близко она не была с {moon_before}."
         b = before[1].astimezone(TZ)
         values["moon_before"] = f"{ru.MONTHS[b.month - 1]} {b.year}{ru.NB}года"
     d.add(
         "moon_closest", "there", "небо", "moon", "предел луны", ["предел", "ожидание", "возвращение"],
-        line, values, "JPL Horizons, расчёт ephem", link, p["at"], "расчёт", [],
-        {"km": p["km"], "at": p["at"].isoformat(), "closer_after_km": after[0],
+        line, values, "JPL Horizons, расчёт ephem", h["link"], p["at"], "расчёт", [],
+        {"km": km, "ephem_km": p["km"], "at": p["at"].isoformat(), "closer_after_km": after[0],
          "closer_before_km": before and before[0]},
-    )
-
-
-def almanac_link(body, at):
-    """Страница Horizons ровно за тот час, о котором идёт речь."""
-    from sources.net import build
-
-    a = at.replace(minute=0, second=0, microsecond=0)
-    return build(
-        "https://ssd.jpl.nasa.gov/api/horizons.api", format="text",
-        COMMAND={"moon": "'301'", "sun": "'10'"}[body], OBJ_DATA="'NO'", MAKE_EPHEM="'YES'",
-        EPHEM_TYPE="'OBSERVER'", CENTER="'500@399'",
-        START_TIME=f"'{a:%Y-%m-%d %H:%M}'", STOP_TIME=f"'{a + dt.timedelta(hours=1):%Y-%m-%d %H:%M}'",
-        STEP_SIZE="'10 m'", QUANTITIES="'20'", RANGE_UNITS="'KM'",
     )
 
 
@@ -371,12 +361,13 @@ def polar(d, key):
     need(days >= 1 and left >= 1, "граница сегодня")
     word = "взойдёт" if state == "night" else "сядет"
     head = "солнца нет" if state == "night" else "солнце не заходит"
+    link = horizons.sun_edge_link(p["latitude"], p["longitude"], a["until"])
     d.add(
         f"{key}_sun", "there", "свет", key, "полярная ночь" if state == "night" else "полярный день",
         ["отсутствие", "ожидание", "возвращение"] if state == "night" else ["предел", "медленность", "ожидание"],
         f"{p['title']}. {head} {{{key}_days}}. {word} {{{key}_until}}.",
         {f"{key}_days": ru.count(days, "d", "acc"), f"{key}_until": ru.day_month(until)},
-        "Open-Meteo, расчёт ephem", s["link"], d.now, "расчёт", p["names"],
+        "JPL Horizons, Open-Meteo, расчёт ephem", link, d.now, "расчёт", p["names"],
         {"since": a["since"].isoformat(), "until": a["until"].isoformat(), "daylight_s": light},
     )
     if state == "night":
@@ -384,23 +375,9 @@ def polar(d, key):
             f"{key}_today", "there", "свет", key, "полярная ночь", ["отсутствие", "ожидание"],
             f"{p['title']}. солнце сегодня не поднимется над горизонтом. следующий восход {{{key}_until}}.",
             {f"{key}_until": ru.day_month(until)},
-            "Open-Meteo, расчёт ephem", s["link"], d.now, "расчёт", p["names"],
+            "JPL Horizons, Open-Meteo, расчёт ephem", link, d.now, "расчёт", p["names"],
             {"until": a["until"].isoformat(), "daylight_s": light},
         )
-
-
-def pole_link(lat, at):
-    """Высота Солнца на полюсе в день, когда оно пересекает горизонт."""
-    from sources.net import build
-
-    a = at - dt.timedelta(days=1)
-    return build(
-        "https://ssd.jpl.nasa.gov/api/horizons.api", format="text", COMMAND="'10'", OBJ_DATA="'NO'",
-        MAKE_EPHEM="'YES'", EPHEM_TYPE="'OBSERVER'", CENTER="'coord@399'", COORD_TYPE="'GEODETIC'",
-        SITE_COORD=f"'0,{lat},0'", START_TIME=f"'{a:%Y-%m-%d}'",
-        STOP_TIME=f"'{at + dt.timedelta(days=2):%Y-%m-%d}'", STEP_SIZE="'3 h'", QUANTITIES="'4'",
-        APPARENT="'REFRACTED'",
-    )
 
 
 def pole(d, north):
@@ -410,7 +387,7 @@ def pole(d, north):
     left = (a["until"].astimezone(TZ).date() - d.msk.date()).days
     need(left >= 2, "граница рядом")
     names = ["Север" if north else "Южн", "Полюс"]
-    link = pole_link(90 if north else -90, a["until"])
+    link = horizons.sun_edge_link(90 if north else -90, 0, a["until"])
     basis = {"since": a["since"].isoformat(), "until": a["until"].isoformat()}
     if a["state"] == "night":
         d.add(
@@ -582,7 +559,7 @@ def window(d):
         put("here_overcast", "облака", "сплошные облака, без просвета {overcast}.",
             {"overcast": ru.count(run, "h", "acc")}, ["отсутствие"], link=month_link, basis={"hours": run})
         if almanac.altitude("moon", LAT, LON, d.now) > 8:
-            put("here_moon_hidden", "облака", "луна над горизонтом, облачность {cloud}. её не видно.",
+            put("here_moon_hidden", "облака", "луна над горизонтом. её не видно, облачность {cloud}.",
                 {"cloud": f"{ru.num(cloud)}{ru.NB}%"}, ["отсутствие"])
     elif cloud <= 20:
         put("here_clear", "облака", "ясно, облачность {cloud}.", {"cloud": f"{ru.num(cloud)}{ru.NB}%"})

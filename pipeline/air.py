@@ -18,7 +18,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from pipeline import base, edit, misfit, model, publish, repo, verify, write  # noqa: E402
+from pipeline import base, correct, edit, misfit, model, publish, repo, verify, write  # noqa: E402
 from pipeline.base import PUBLISHED, REJECTED, RUNS, SETTINGS, append, iso, msk, parse_msk, rows, utcnow  # noqa: E402
 from pipeline.collect import collect  # noqa: E402
 from pipeline.derive import derive  # noqa: E402
@@ -370,6 +370,16 @@ def maybe_freeze():
         repo.save("статистика зафиксирована")
 
 
+def fix():
+    """Вносит исправления, если человек их записал."""
+    try:
+        if correct.apply():
+            count()
+            repo.save("исправление вышедшего выпуска")
+    except Exception as e:  # noqa: BLE001
+        say("исправление не внесено:", type(e).__name__, str(e)[:160])
+
+
 def loop():
     """День запуска: один job ждёт слоты и выпускает. После каждого слота берёт свежий код."""
     t0 = float(os.environ.setdefault("AIR_T0", str(time.time())))
@@ -381,6 +391,7 @@ def loop():
             setup()
         except Exception as e:  # noqa: BLE001
             say("закреп не поставлен:", type(e).__name__, e)
+    fix()
     lead = dt.timedelta(minutes=SETTINGS["lead_minutes"])
     t = pending_slot()
     if t is None:
@@ -422,6 +433,7 @@ def regular():
                 repo.pull()
             run_issue(t)
             return 0
+    fix()
     say("слот не открыт, выхожу")
     return 0
 

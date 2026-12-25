@@ -1,7 +1,7 @@
 """docs/REPORT.md: отчёт для презентации. Собирается скриптом после каждого выпуска."""
 import collections
 
-from . import base, ru
+from . import base, correct, ru
 from .base import PUBLISHED, REJECTED, RUNS, msk, rows
 from .misfit import SAY, filled
 
@@ -67,6 +67,8 @@ def failures():
         for name, why in ((r.get("sources") or {}).get("failed") or {}).items():
             lost[(name, why)] += 1
     out += [f"источник `{n}` не ответил: {why}, раз: {k}" for (n, why), k in lost.items()]
+    for c in rows(correct.DONE):
+        out.append(f"слот {c['slot'].replace('T', ' ')}, исправлено после выхода: «{c['was']}» → «{c['now']}». {c['why']}")
     return out
 
 
@@ -130,8 +132,9 @@ def write(s):
           "`ephem` (расстояние до Луны, допуск 0,5 %; границы полярной ночи).", "", "## Вышло", ""]
     for r in pub:
         src = ", ".join(f"[{x['side']}: {x['name']}]({x['link']})" for x in r["sources"])
+        there, here = correct.text_of(r)
         o += [f"**{r['n']}.** [{msk_time(r['at'])}]({r['link']}), {r['rubric']}, {r['junction']}  ",
-              f"Там. {r['there']}  ", f"Здесь. {r['here']}  ", f"Источники: {src}", ""]
+              f"Там. {there}  ", f"Здесь. {here}  ", f"Источники: {src}", ""]
     o += ["## Не вышло", ""]
     shown, kinds = [], set()
     for r in reversed(rej):

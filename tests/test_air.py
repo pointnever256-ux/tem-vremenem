@@ -123,7 +123,22 @@ assert r["outcome"] == "published" and r["mode"] == "misfit", r
 assert "<s>Там." in sent[-1] and "{" not in sent[-1], sent[-1]
 print("\n" + sent[-1] + "\n")
 
-# 8. расписание: пропущенный слот открывает ещё один через полчаса
+# 8. исправление вышедшего выпуска
+import yaml  # noqa: E402
+
+from pipeline import correct  # noqa: E402
+
+mid = base.rows(base.PUBLISHED)[0]["message_id"]
+with open(base.path("editorial/corrections.yaml"), "w", encoding="utf-8") as f:
+    yaml.safe_dump([{"message_id": mid, "line": "there", "was": "20,81 млрд км", "now": "20,80 млрд км", "why": "тест"}], f, allow_unicode=True)
+edits = []
+publish.api = lambda method, **p: edits.append((method, p["text"]))
+assert correct.apply() == 1 and correct.apply() == 0
+assert "20,80" in edits[0][1] and edits[0][0] == "editMessageText"
+assert "20,80" in correct.text_of(base.rows(base.PUBLISHED)[0])[0]
+print("исправление внесено один раз")
+
+# 9. расписание: пропущенный слот открывает ещё один через полчаса
 slots = [air.slot_id(t) for t in air.launch_slots()]
 print("слоты:", " ".join(s[-5:] for s in slots))
 assert "2026-12-25T05:30" in slots and "2026-12-25T03:30" not in slots

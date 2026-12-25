@@ -51,8 +51,19 @@ def here(now):
     }
 
 
+def perigee():
+    t0, lines = dt.datetime(2026, 12, 24, 8, 4, tzinfo=UTC), []
+    for i in range(31):
+        t = t0 + dt.timedelta(minutes=2 * i)
+        km = 356647.66 + ((t - dt.datetime(2026, 12, 24, 8, 38, tzinfo=UTC)).total_seconds() / 600) ** 2 * 0.5
+        lines.append(f" {t:%Y-%b-%d %H:%M}     {km / 149597870.7:.14f}  0.0000363  0.01982800")
+    return {"result": "$$SOE\n" + "\n".join(lines) + "\n$$EOE"}
+
+
 def respond(url, now):
     n = now.astimezone(UTC)
+    if "horizons.api" in url and "%272%20m%27" in url:
+        return perigee()
     if "horizons.api" in url:
         return horizons(url, n)
     if "marine-api" in url:
